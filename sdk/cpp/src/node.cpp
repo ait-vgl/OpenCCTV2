@@ -2,8 +2,10 @@
 
 #include <cctype>
 #include <cstdlib>
-#include <iostream>
 #include <string_view>
+
+#include "log.hpp"
+#include "stop.hpp"
 
 extern char** environ;  // the process environment, from the C library
 
@@ -58,7 +60,7 @@ std::string port_name(const std::string& variable, std::string_view suffix) {
 
 }  // namespace
 
-Node::Node() : Node(process_environment(), /*exit_on_error=*/true) {}
+Node::Node() : Node(process_environment(), /*exit_on_error=*/true) { handle_stop_signals(); }
 
 Node Node::from(const Environment& env) { return Node(env, /*exit_on_error=*/false); }
 
@@ -111,6 +113,14 @@ const std::string& Node::output_url(const std::string& port) const {
   return found->second;
 }
 
+Input& Node::input(const std::string& port) {
+  auto found = open_inputs_.find(port);
+  if (found == open_inputs_.end()) {
+    found = open_inputs_.emplace(port, Input(input_url(port))).first;
+  }
+  return found->second;
+}
+
 Output& Node::output(const std::string& port) {
   auto found = open_outputs_.find(port);
   if (found == open_outputs_.end()) {
@@ -121,7 +131,7 @@ Output& Node::output(const std::string& port) {
 
 void Node::fail(const std::string& message) const {
   if (!exit_on_error_) throw ContractError(message);
-  std::cerr << "opencctv: " << message << '\n';
+  log(message);
   std::exit(2);
 }
 

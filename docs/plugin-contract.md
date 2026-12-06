@@ -90,3 +90,9 @@ When `opencctv deploy` starts a node, it starts the plugin's container with thes
 - **`OPENCCTV_CONFIG` is complete.** The CLI has already filled in every default from the plugin's `config` schema, so a plugin never applies defaults itself. A plugin with no settings gets `{}`.
 
 A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::Node` does, and stops the plugin with exit code 2 and a clear message if one is missing or malformed. See [`sdk/cpp`](../sdk/cpp/README.md).
+
+## Stopping
+
+`opencctv stop` stops a plugin's container, which sends the plugin SIGTERM. The plugin should then finish what it's doing and exit with code 0. Docker kills it if it's still running 10 seconds later.
+
+With the C++ SDK, SIGTERM makes `Input::read()` return nothing, so a plugin that reads video leaves its loop by itself. A source plugin, which has no input, checks `opencctv::stop_requested()` in its loop instead.

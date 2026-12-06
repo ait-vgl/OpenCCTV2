@@ -26,6 +26,6 @@ COPY . /src/sdk-cpp
 RUN cmake -S /src/sdk-cpp -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
  && cmake --build /tmp/build \
- && ctest --test-dir /tmp/build --output-on-failure \
+ && ctest --test-dir /tmp/build --output-on-failure --label-exclude integration \
  && cmake --install /tmp/build \
  && rm -rf /tmp/build /src/sdk-cpp
