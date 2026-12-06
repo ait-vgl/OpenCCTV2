@@ -18,7 +18,7 @@
       "items": { "$ref": "#/$defs/node" }
     },
     "wires": {
-      "description": "Connections from an output port to an input port. Leave out for a pipeline with no connections.",
+      "description": "Connections from an output port to an input port. Leave out, or give [], for a pipeline with no connections.",
       "type": "array",
       "items": { "$ref": "#/$defs/wire" }
     }

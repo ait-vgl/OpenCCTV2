@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
@@ -18,7 +19,7 @@ def example_names(schema: str, kind: str) -> list[str]:
     return sorted(p.name for p in (SPEC / "examples" / schema / kind).glob("*.json"))
 
 
-def load_example(schema: str, kind: str, name: str) -> dict:
+def load_example(schema: str, kind: str, name: str) -> Any:
     """The parsed JSON of one example file."""
     return json.loads((SPEC / "examples" / schema / kind / name).read_text())
 

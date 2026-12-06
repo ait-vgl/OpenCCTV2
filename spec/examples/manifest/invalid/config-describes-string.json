@@ -15,5 +15,7 @@
       "type": "video"
     }
   ],
-  "config": true
+  "config": {
+    "type": "string"
+  }
 }

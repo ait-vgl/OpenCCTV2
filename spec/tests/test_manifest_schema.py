@@ -19,13 +19,16 @@ EXPECTED_ERRORS = {
     "inputs-not-array.json": ("$.inputs", "type", "array"),
     "outputs-not-array.json": ("$.outputs", "type", "array"),
     "name-uppercase.json": ("$.name", "pattern", "Motion"),
-    "version-not-semver.json": ("$.version", "pattern", "1.0"),
+    "version-two-parts.json": ("$.version", "pattern", "1.0"),
+    "version-leading-zero.json": ("$.version", "pattern", "01.0.0"),
+    "version-prerelease-leading-zero.json": ("$.version", "pattern", "1.0.0-01"),
     "version-empty-prerelease-part.json": ("$.version", "pattern", "a..b"),
     "kind-unknown.json": ("$.kind", "enum", "filter"),
     "image-has-space.json": ("$.image", "pattern", "motion 0.1.0"),
     "unknown-field.json": ("$", "additionalProperties", "ouputs"),
     "port-type-unknown.json": ("$.outputs[0].type", "enum", "events"),
-    "port-name-invalid.json": ("$.inputs[0].name", "pattern", "Video-In"),
+    "port-name-uppercase.json": ("$.inputs[0].name", "pattern", "Video"),
+    "port-name-has-hyphen.json": ("$.inputs[0].name", "pattern", "video-in"),
     "port-not-object.json": ("$.inputs[0]", "type", "object"),
     "port-without-name.json": ("$.inputs[0]", "required", "name"),
     "port-name-not-string.json": ("$.inputs[0].name", "type", "string"),
@@ -42,12 +45,12 @@ EXPECTED_ERRORS = {
     "sink-empty-inputs.json": ("$.inputs", "minItems", "non-empty"),
     "sink-with-output.json": ("$.outputs", "maxItems", "empty"),
     "config-without-type.json": ("$.config", "required", "type"),
-    "config-not-object.json": ("$.config.type", "const", "object"),
+    "config-describes-string.json": ("$.config.type", "const", "object"),
     # `true` is a valid JSON Schema (it accepts anything), but config must be a schema object.
-    "config-is-boolean.json": ("$.config", "type", "object"),
+    "config-not-object.json": ("$.config", "type", "object"),
     "config-other-draft.json": ("$.config['$schema']", "const", "2020-12"),
     # The draft 2020-12 meta-schema defines "type" as anyOf(a type name, a list of type names).
-    "config-not-a-schema.json": ("$.config.properties.min_area.type", "anyOf", "5"),
+    "config-broken-schema.json": ("$.config.properties.min_area.type", "anyOf", "5"),
 }
 
 manifest = validator("manifest")
