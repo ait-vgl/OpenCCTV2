@@ -36,16 +36,7 @@ Every plugin is one of three kinds:
 
 A plugin is a container image plus a manifest, `plugin.json`. The manifest gives the plugin's name, version, kind, image, input and output ports, and a JSON Schema for its configuration (`config`). In Milestone 1 every port carries video. The fields are described in [plugin-contract.md](plugin-contract.md).
 
-A plugin receives everything through environment variables:
-
-| Variable | Holds |
-|---|---|
-| `OPENCCTV_NODE` | the node's id, for example `motion1` |
-| `OPENCCTV_IN_<PORT>` | the stream address of each input port, for example `OPENCCTV_IN_VIDEO` |
-| `OPENCCTV_OUT_<PORT>` | the stream address of each output port |
-| `OPENCCTV_CONFIG` | the node's configuration, as JSON |
-
-The SDK reads them, so plugin code never does. A C++ plugin is a plain loop:
+A plugin receives everything through environment variables: its node id, its configuration as JSON, and the stream address of each port. They are listed in [plugin-contract.md](plugin-contract.md#the-environment). The SDK reads them, so plugin code never does. A C++ plugin is a plain loop:
 
 ```cpp
 int main() {

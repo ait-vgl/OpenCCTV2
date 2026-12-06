@@ -23,3 +23,18 @@ jobs:
         run: uv run --locked ruff format --check
       - name: Test
         run: uv run --locked pytest
+
+  cpp-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Check C++ formatting
+        run: git ls-files '*.cpp' '*.hpp' | xargs -r uvx clang-format@20.1.8 --dry-run --Werror
+
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and test the SDK image
+        run: docker build -t opencctv/sdk-cpp sdk/cpp
