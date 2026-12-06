@@ -1,0 +1,31 @@
+{
+  "name": "motion",
+  "version": "0.1.0",
+  "kind": "analytic",
+  "image": "opencctv/motion:0.1.0",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "outputs": {
+    "video": "video"
+  },
+  "config": {
+    "type": "object",
+    "properties": {
+      "min_area": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 500
+      },
+      "history": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 500
+      }
+    },
+    "additionalProperties": false
+  }
+}
