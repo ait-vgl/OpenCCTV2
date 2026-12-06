@@ -10,9 +10,14 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       cmake \
       g++ \
+      libavcodec-dev \
+      libavformat-dev \
+      libavutil-dev \
       libgtest-dev \
+      libswscale-dev \
       ninja-build \
       nlohmann-json3-dev \
+      pkgconf \
  && rm -rf /var/lib/apt/lists/*
 
 COPY . /src/sdk-cpp

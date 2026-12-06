@@ -39,6 +39,13 @@ TEST(Node, ReadsIdConfigAndPorts) {
   EXPECT_EQ(node.output_url("video"), "rtsp://mediamtx:8554/demo/motion1/video");
 }
 
+TEST(Node, OutputPublishesToThePortsUrl) {
+  Node node = Node::from(analytic_environment());
+  EXPECT_EQ(node.output("video").url(), "rtsp://mediamtx:8554/demo/motion1/video");
+  EXPECT_EQ(&node.output("video"), &node.output("video"));  // one publisher per port
+  EXPECT_THROW(node.output("annotated"), ContractError);
+}
+
 TEST(Node, PortNamesAreLowerCaseWithUnderscores) {
   auto env = analytic_environment();
   env["OPENCCTV_IN_LEFT_EYE2"] = "rtsp://mediamtx:8554/demo/left/video";

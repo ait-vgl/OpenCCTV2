@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "opencctv/output.hpp"
+
 namespace opencctv {
 
 // Raised when the environment a plugin was started with breaks the plugin contract.
@@ -42,7 +44,12 @@ class Node {
   // missing, where config()["min_area"] would not.
   const nlohmann::json& config() const { return config_; }
 
-  // The stream URL of an input or output port, by its name in plugin.json, e.g. "video".
+  // Publishes video to an output port, by its name in plugin.json, e.g. "video". Every call
+  // for the same port returns the same Output, so node.output("video").write(frame) in a loop
+  // is fine.
+  Output& output(const std::string& port);
+
+  // The stream URL of an input or output port, by its name in plugin.json.
   const std::string& input_url(const std::string& port) const;
   const std::string& output_url(const std::string& port) const;
 
@@ -55,6 +62,7 @@ class Node {
   nlohmann::json config_;
   std::map<std::string, std::string> inputs_;   // port name -> stream URL
   std::map<std::string, std::string> outputs_;  // port name -> stream URL
+  std::map<std::string, Output> open_outputs_;  // port name -> its Output, once asked for
 };
 
 }  // namespace opencctv

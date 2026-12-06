@@ -41,8 +41,8 @@ A plugin receives everything through environment variables: its node id, its con
 ```cpp
 int main() {
   opencctv::Node node;                    // reads the environment and configuration
-  auto in  = node.input("video");
-  auto out = node.output("video");
+  auto& in  = node.input("video");       // the same Input and Output on every call
+  auto& out = node.output("video");
   while (auto frame = in.read()) {        // waits for a frame and reconnects on its own;
                                           // returns nothing once the node is stopped
     // ...process the frame...
