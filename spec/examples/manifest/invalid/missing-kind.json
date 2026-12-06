@@ -1,0 +1,21 @@
+{
+  "name": "motion",
+  "version": "0.1.0",
+  "image": "opencctv/motion:0.1.0",
+  "config": {
+    "type": "object",
+    "properties": {
+      "min_area": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 500
+      },
+      "history": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 500
+      }
+    },
+    "additionalProperties": false
+  }
+}

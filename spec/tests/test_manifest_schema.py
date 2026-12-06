@@ -7,7 +7,17 @@ from schema_examples import check_one_error, example_names, load_example, valida
 # Each invalid example has exactly one mistake, and must produce exactly this error:
 # (where in the manifest, which schema rule, a word the error message must contain).
 EXPECTED_ERRORS = {
+    "not-an-object.json": ("$", "type", "object"),
     "missing-name.json": ("$", "required", "name"),
+    "missing-version.json": ("$", "required", "version"),
+    # No ports either: with ports, a kind rule that wrongly applied without a kind could go unseen.
+    "missing-kind.json": ("$", "required", "kind"),
+    "missing-image.json": ("$", "required", "image"),
+    "name-not-string.json": ("$.name", "type", "string"),
+    "version-not-string.json": ("$.version", "type", "string"),
+    "image-not-string.json": ("$.image", "type", "string"),
+    "inputs-not-array.json": ("$.inputs", "type", "array"),
+    "outputs-not-array.json": ("$.outputs", "type", "array"),
     "name-uppercase.json": ("$.name", "pattern", "Motion"),
     "version-not-semver.json": ("$.version", "pattern", "1.0"),
     "version-empty-prerelease-part.json": ("$.version", "pattern", "a..b"),
@@ -16,7 +26,10 @@ EXPECTED_ERRORS = {
     "unknown-field.json": ("$", "additionalProperties", "ouputs"),
     "port-type-unknown.json": ("$.outputs[0].type", "enum", "events"),
     "port-name-invalid.json": ("$.inputs[0].name", "pattern", "Video-In"),
-    "port-missing-type.json": ("$.inputs[0]", "required", "type"),
+    "port-not-object.json": ("$.inputs[0]", "type", "object"),
+    "port-without-name.json": ("$.inputs[0]", "required", "name"),
+    "port-name-not-string.json": ("$.inputs[0].name", "type", "string"),
+    "port-without-type.json": ("$.inputs[0]", "required", "type"),
     "port-unknown-field.json": ("$.inputs[0]", "additionalProperties", "codec"),
     "source-with-input.json": ("$.inputs", "maxItems", "empty"),
     "source-without-output.json": ("$", "required", "outputs"),
@@ -30,6 +43,8 @@ EXPECTED_ERRORS = {
     "sink-with-output.json": ("$.outputs", "maxItems", "empty"),
     "config-without-type.json": ("$.config", "required", "type"),
     "config-not-object.json": ("$.config.type", "const", "object"),
+    # `true` is a valid JSON Schema (it accepts anything), but config must be a schema object.
+    "config-is-boolean.json": ("$.config", "type", "object"),
     "config-other-draft.json": ("$.config['$schema']", "const", "2020-12"),
     # The draft 2020-12 meta-schema defines "type" as anyOf(a type name, a list of type names).
     "config-not-a-schema.json": ("$.config.properties.min_area.type", "anyOf", "5"),
