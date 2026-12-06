@@ -31,7 +31,7 @@ if(OPENCCTV_BUILD_TESTS)
   find_package(GTest REQUIRED)
   add_executable(opencctv_tests
     tests/decoder_test.cpp tests/encoder_test.cpp tests/frame_test.cpp tests/input_test.cpp
-    tests/node_test.cpp tests/output_test.cpp)
+    tests/node_test.cpp tests/output_test.cpp tests/rtsp_test.cpp)
   # The tests also reach the SDK's internal headers in src/, such as the encoder's.
   target_include_directories(opencctv_tests PRIVATE src)
   target_link_libraries(opencctv_tests PRIVATE opencctv PkgConfig::OPENCCTV_FFMPEG GTest::gtest_main)

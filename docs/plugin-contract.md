@@ -96,3 +96,5 @@ A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::No
 `opencctv stop` stops a plugin's container, which sends the plugin SIGTERM. The plugin should then finish what it's doing and exit with code 0. Docker kills it if it's still running 10 seconds later.
 
 With the C++ SDK, SIGTERM makes `Input::read()` return nothing, so a plugin that reads video leaves its loop by itself. A source plugin, which has no input, checks `opencctv::stop_requested()` in its loop instead.
+
+The signal only reaches the plugin if the plugin is the container's main process. Write the image's `ENTRYPOINT` in exec form, `ENTRYPOINT ["/usr/local/bin/my-plugin"]`, not shell form, `ENTRYPOINT /usr/local/bin/my-plugin`: in shell form a shell may be the main process, and it doesn't pass SIGTERM on, and Docker kills the plugin after 10 seconds.
