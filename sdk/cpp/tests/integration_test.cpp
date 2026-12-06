@@ -295,6 +295,34 @@ TEST_F(Integration, ResumesAfterThePublisherRestarts) {
   EXPECT_TRUE(resumed) << "no frame from the second publisher within 8 s";
 }
 
+TEST_F(Integration, FollowsASizeChange) {
+  std::atomic<bool> larger = false;  // whether to publish 640x480 rather than 320x240
+  std::atomic<bool> stop = false;
+  std::jthread publisher([&] {  // joins when the test ends, even through a failed ASSERT
+    Output output(url("resize"));
+    for (auto next = Clock::now(); !stop; next += kFrameTime) {
+      bool large = larger;
+      output.write(Frame(large ? 640 : 320, large ? 480 : 240));
+      std::this_thread::sleep_until(next + kFrameTime);
+    }
+  });
+  Input input(url("resize"));
+  auto first = input.read();
+  ASSERT_TRUE(first);
+  EXPECT_EQ(first->width, 320);
+
+  larger = true;
+  bool resized = false;
+  auto start = Clock::now();
+  while (!resized && Clock::now() - start < 10s) {
+    auto frame = input.read();
+    ASSERT_TRUE(frame);
+    resized = frame->width == 640 && frame->height == 480;
+  }
+  stop = true;
+  EXPECT_TRUE(resized) << "no 640x480 frame within 10 s";
+}
+
 TEST_F(Integration, PublisherReconnectsAfterTheServerFreezes) {
   test::FreezableProxy proxy(host_, port_);
   Publisher publisher(url("frozen-publish", "127.0.0.1", proxy.port()), 0, /*noisy=*/true);

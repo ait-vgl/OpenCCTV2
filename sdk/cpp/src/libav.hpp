@@ -13,6 +13,7 @@ extern "C" {
 
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 
 namespace opencctv::libav {
@@ -51,6 +52,11 @@ inline std::string error_text(int code) {
   char text[AV_ERROR_MAX_STRING_SIZE] = {};
   av_make_error_string(text, sizeof text, code);
   return text;
+}
+
+// Throws std::runtime_error, e.g. "can't open a decoder: Invalid data", if code is an error.
+inline void check(int code, const std::string& action) {
+  if (code < 0) throw std::runtime_error(action + ": " + error_text(code));
 }
 
 // Turns off FFmpeg's own log lines. While a stream is down, FFmpeg would print an error on

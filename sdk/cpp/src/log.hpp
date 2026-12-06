@@ -8,6 +8,11 @@ namespace opencctv {
 // Prints one line to stderr, prefixed like every message from the SDK.
 inline void log(const std::string& message) { std::cerr << "opencctv: " << message << '\n'; }
 
+// A frame size for messages, e.g. "640x480".
+inline std::string size_text(int width, int height) {
+  return std::to_string(width) + "x" + std::to_string(height);
+}
+
 // Reports a stream's trouble once per outage, not on every retry.
 class TroubleLog {
  public:

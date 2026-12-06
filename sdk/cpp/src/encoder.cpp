@@ -3,19 +3,9 @@
 #include <stdexcept>
 #include <string>
 
+#include "log.hpp"
+
 namespace opencctv {
-namespace {
-
-std::string size_text(int width, int height) {
-  return std::to_string(width) + "x" + std::to_string(height);
-}
-
-// Throws std::runtime_error with FFmpeg's text if code is an error.
-void check_ffmpeg(int code, const std::string& action) {
-  if (code < 0) throw std::runtime_error(action + ": " + libav::error_text(code));
-}
-
-}  // namespace
 
 Encoder::Encoder(int width, int height) {
   if (width <= 0 || height <= 0 || width % 2 != 0 || height % 2 != 0) {
@@ -33,8 +23,7 @@ Encoder::Encoder(int width, int height) {
   context_->height = height;
   context_->pix_fmt = AV_PIX_FMT_YUV420P;
   context_->time_base = {1, 1'000'000};  // timestamps are in microseconds
-  context_->framerate = {25, 1};         // a hint for rate control and the H.264 level; frames are
-                                         // still timed by their timestamps
+  context_->framerate = {25, 1};  // only picks the H.264 level; rate control follows timestamps
   context_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
   AVDictionary* options = nullptr;
@@ -46,7 +35,7 @@ Encoder::Encoder(int width, int height) {
   av_dict_set(&options, "x264-params", "repeat-headers=1:scenecut=0", 0);
   int opened = avcodec_open2(context_.get(), codec, &options);
   av_dict_free(&options);
-  check_ffmpeg(opened, "can't open the H.264 encoder");
+  libav::check(opened, "can't open the H.264 encoder");
 
   converter_.reset(sws_getContext(width, height, AV_PIX_FMT_BGR24, width, height,
                                   AV_PIX_FMT_YUV420P, SWS_BILINEAR, nullptr, nullptr, nullptr));
@@ -55,14 +44,14 @@ Encoder::Encoder(int width, int height) {
   picture_->format = AV_PIX_FMT_YUV420P;
   picture_->width = width;
   picture_->height = height;
-  check_ffmpeg(av_frame_get_buffer(picture_.get(), 0), "can't allocate a video frame");
+  libav::check(av_frame_get_buffer(picture_.get(), 0), "can't allocate a video frame");
 }
 
 void Encoder::check(const Frame& frame) const {
   if (frame.width != context_->width || frame.height != context_->height) {
-    throw std::invalid_argument(
-        "frame size changed from " + size_text(context_->width, context_->height) + " to " +
-        size_text(frame.width, frame.height) + "; a stream keeps the size of its first frame");
+    throw std::invalid_argument("frame is " + size_text(frame.width, frame.height) +
+                                ", but the encoder is " +
+                                size_text(context_->width, context_->height));
   }
   if (frame.stride < frame.width * 3) {
     throw std::invalid_argument("frame stride " + std::to_string(frame.stride) +
@@ -77,7 +66,7 @@ void Encoder::check(const Frame& frame) const {
 
 std::vector<libav::PacketPtr> Encoder::encode(const Frame& frame, std::int64_t time_us) {
   check(frame);
-  check_ffmpeg(av_frame_make_writable(picture_.get()), "can't write to a video frame");
+  libav::check(av_frame_make_writable(picture_.get()), "can't write to a video frame");
   const std::uint8_t* rows[] = {frame.data.data()};
   const int strides[] = {frame.stride};
   sws_scale(converter_.get(), rows, strides, 0, frame.height, picture_->data, picture_->linesize);
@@ -89,7 +78,7 @@ std::vector<libav::PacketPtr> Encoder::encode(const Frame& frame, std::int64_t t
     keyframe_requested_ = false;
     last_keyframe_us_ = time_us;
   }
-  check_ffmpeg(avcodec_send_frame(context_.get(), picture_.get()), "can't encode a frame");
+  libav::check(avcodec_send_frame(context_.get(), picture_.get()), "can't encode a frame");
 
   std::vector<libav::PacketPtr> packets;
   while (true) {
@@ -97,7 +86,7 @@ std::vector<libav::PacketPtr> Encoder::encode(const Frame& frame, std::int64_t t
     if (!packet) throw std::bad_alloc();
     int received = avcodec_receive_packet(context_.get(), packet.get());
     if (received == AVERROR(EAGAIN)) break;
-    check_ffmpeg(received, "can't encode a frame");
+    libav::check(received, "can't encode a frame");
     packets.push_back(std::move(packet));
   }
   return packets;

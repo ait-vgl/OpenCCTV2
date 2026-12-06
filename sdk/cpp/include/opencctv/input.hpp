@@ -21,9 +21,9 @@ namespace opencctv {
 // doesn't need.
 //
 // If the stream isn't there yet, goes away or sends nothing for 5 seconds, read() reconnects
-// on its own, waiting at most a second between attempts, so a plugin can start before its
-// upstream plugin and keeps running through restarts. After a reconnect, frames may have a
-// different size.
+// on its own, waiting 250 ms, then 500 ms, then a second between attempts, so a plugin can start
+// before its upstream plugin and keeps running through restarts. After a reconnect, frames may have
+// a different size.
 //
 // Use an Input from one thread at a time. A moved-from Input can't be used.
 class Input {
@@ -48,8 +48,8 @@ class Input {
   const std::string& url() const;
 
  private:
-  struct Stream;
-  std::unique_ptr<Stream> stream_;
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
 };
 
 }  // namespace opencctv

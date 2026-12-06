@@ -4,14 +4,6 @@
 #include <string>
 
 namespace opencctv {
-namespace {
-
-// Throws std::runtime_error with FFmpeg's text if code is an error.
-void check_ffmpeg(int code, const std::string& action) {
-  if (code < 0) throw std::runtime_error(action + ": " + libav::error_text(code));
-}
-
-}  // namespace
 
 Decoder::Decoder(const AVCodecParameters& stream, AVRational time_base) : time_base_(time_base) {
   libav::quiet_ffmpeg_logs();
@@ -22,13 +14,13 @@ Decoder::Decoder(const AVCodecParameters& stream, AVRational time_base) : time_b
   context_.reset(avcodec_alloc_context3(codec));
   picture_.reset(av_frame_alloc());
   if (!context_ || !picture_) throw std::bad_alloc();
-  check_ffmpeg(avcodec_parameters_to_context(context_.get(), &stream), "can't set up a decoder");
+  libav::check(avcodec_parameters_to_context(context_.get(), &stream), "can't set up a decoder");
   context_->pkt_timebase = time_base;
   // Either of these alone keeps frame threading off; decision 0001 asks for both.
   context_->flags |= AV_CODEC_FLAG_LOW_DELAY;
   context_->thread_type = FF_THREAD_SLICE;
   context_->thread_count = 0;  // as many as there are cores
-  check_ffmpeg(avcodec_open2(context_.get(), codec, nullptr), "can't open a decoder");
+  libav::check(avcodec_open2(context_.get(), codec, nullptr), "can't open a decoder");
 }
 
 std::optional<Frame> Decoder::decode(const AVPacket& packet) {
