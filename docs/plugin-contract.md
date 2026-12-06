@@ -69,6 +69,7 @@ The formal definition is [`spec/manifest.schema.json`](../spec/manifest.schema.j
 
 - port names are unique among a plugin's inputs, and among its outputs;
 - plugin names are unique across the plugins folder;
-- every `default` in `config` is valid for its own setting, and every `$ref` in it resolves.
+- every `default` in `config` is valid for its own setting, and every `$ref` in it resolves;
+- no name ends in a newline: the schema's patterns can't rule this out when checked in Python, where `$` also matches before a final newline.
 
-Whether a wire connects ports of the same type is a rule about pipelines, checked with the graph.
+Whether a wire connects ports of the same type is a rule about pipelines; see [graph-format.md](graph-format.md).

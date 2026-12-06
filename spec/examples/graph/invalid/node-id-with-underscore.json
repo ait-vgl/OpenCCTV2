@@ -1,0 +1,9 @@
+{
+  "name": "demo",
+  "nodes": [
+    {
+      "id": "cam_1",
+      "plugin": "test-pattern"
+    }
+  ]
+}

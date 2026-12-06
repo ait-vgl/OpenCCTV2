@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ait-vgl/OpenCCTV2/main/spec/graph.schema.json",
+  "title": "OpenCCTV 2 pipeline graph",
+  "description": "A pipeline: which plugins run as nodes, with which settings, and which output ports feed which input ports.",
+  "type": "object",
+  "required": ["name", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "#/$defs/name",
+      "description": "The pipeline's name. It starts every stream name: <graph>/<node>/<port>."
+    },
+    "nodes": {
+      "description": "The plugin instances in the pipeline.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "wires": {
+      "description": "Connections from an output port to an input port. Leave out for a pipeline with no connections.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/wire" }
+    }
+  },
+  "$defs": {
+    "name": {
+      "description": "Lowercase letters, digits and hyphens, starting with a letter. No '/' or '.', which separate the parts of stream names and wire ends.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "plugin"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name",
+          "description": "The node's id, unique in the pipeline. Wires refer to its ports as <node>.<port>."
+        },
+        "plugin": {
+          "$ref": "#/$defs/name",
+          "description": "The name of the plugin this node runs, as given in that plugin's plugin.json."
+        },
+        "config": {
+          "description": "The node's settings, checked against the plugin's config schema. Settings left out take the plugin's defaults.",
+          "type": "object"
+        }
+      }
+    },
+    "wire": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/port_ref", "description": "An output port: <node>.<port>." },
+        "to": { "$ref": "#/$defs/port_ref", "description": "An input port: <node>.<port>." }
+      }
+    },
+    "port_ref": {
+      "description": "<node>.<port>: a node id, a dot, and one of that node's port names.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$"
+    }
+  }
+}

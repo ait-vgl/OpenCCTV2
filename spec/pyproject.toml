@@ -11,8 +11,12 @@ dev = ["jsonschema", "pytest", "ruff"]
 [tool.uv]
 package = false
 
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+
 [tool.ruff]
 line-length = 100
+src = [".", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

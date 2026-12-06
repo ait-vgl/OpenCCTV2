@@ -57,6 +57,7 @@ OpenCCTV2/
 
 - [Architecture](docs/architecture.md)
 - [Plugin contract](docs/plugin-contract.md): what a plugin's `plugin.json` says
+- [Graph format](docs/graph-format.md): how a pipeline is written, and the rules it must follow
 - [Decision 0001: what Milestone 0 showed about the video loop](docs/decisions/0001-video-loop.md)
 
 ## License

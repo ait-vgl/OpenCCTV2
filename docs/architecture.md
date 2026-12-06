@@ -90,6 +90,8 @@ Rules a valid graph follows:
 - the port types at both ends of a wire match;
 - there are no cycles.
 
+The full format and every rule are in [graph-format.md](graph-format.md).
+
 ### Stream names
 
 Each output port becomes one stream on MediaMTX, named `<graph>/<node>/<port>`, however many inputs it feeds. In the example, `motion1`'s output is `demo/motion1/video`, and a browser can play it at `http://localhost:8889/demo/motion1/video`. Names follow from the graph, so nothing has to be looked up or stored.
