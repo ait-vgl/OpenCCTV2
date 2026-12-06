@@ -1,0 +1,8 @@
+{
+  "name": "demo",
+  "nodes": {
+    "cam1": {
+      "plugin": "test-pattern"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "just-a-camera",
+  "nodes": [
+    {
+      "id": "cam1",
+      "plugin": "test-pattern",
+      "config": {
+        "fps": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "demo",
+  "nodes": [
+    {
+      "id": "cam1",
+      "plugin": "test-pattern"
+    }
+  ],
+  "wires": []
+}

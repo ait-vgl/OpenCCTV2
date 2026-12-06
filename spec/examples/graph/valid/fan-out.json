@@ -1,0 +1,44 @@
+{
+  "name": "lobby-2",
+  "nodes": [
+    {
+      "id": "cam1",
+      "plugin": "test-pattern"
+    },
+    {
+      "id": "motion-fast",
+      "plugin": "motion",
+      "config": {
+        "history": 100
+      }
+    },
+    {
+      "id": "motion-slow",
+      "plugin": "motion",
+      "config": {
+        "history": 1000
+      }
+    },
+    {
+      "id": "raw-snaps",
+      "plugin": "snapshot",
+      "config": {
+        "every_s": 60
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "cam1.video",
+      "to": "motion-fast.video"
+    },
+    {
+      "from": "cam1.video",
+      "to": "motion-slow.video"
+    },
+    {
+      "from": "cam1.video",
+      "to": "raw-snaps.video"
+    }
+  ]
+}

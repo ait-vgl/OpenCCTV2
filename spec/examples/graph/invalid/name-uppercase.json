@@ -1,0 +1,30 @@
+{
+  "name": "Demo",
+  "nodes": [
+    {
+      "id": "cam1",
+      "plugin": "test-pattern"
+    },
+    {
+      "id": "motion1",
+      "plugin": "motion",
+      "config": {
+        "min_area": 500
+      }
+    },
+    {
+      "id": "snap1",
+      "plugin": "snapshot"
+    }
+  ],
+  "wires": [
+    {
+      "from": "cam1.video",
+      "to": "motion1.video"
+    },
+    {
+      "from": "motion1.video",
+      "to": "snap1.video"
+    }
+  ]
+}

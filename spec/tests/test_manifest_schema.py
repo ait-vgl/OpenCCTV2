@@ -1,19 +1,11 @@
 """Checks spec/manifest.schema.json against the example manifests in spec/examples/manifest/."""
 
-import json
-from pathlib import Path
-
 import pytest
-from jsonschema import Draft202012Validator
 
-SPEC = Path(__file__).resolve().parent.parent
-SCHEMA = json.loads((SPEC / "manifest.schema.json").read_text())
-VALID = SPEC / "examples" / "manifest" / "valid"
-INVALID = SPEC / "examples" / "manifest" / "invalid"
+from schema_examples import check_one_error, example_names, load_example, validator
 
 # Each invalid example has exactly one mistake, and must produce exactly this error:
 # (where in the manifest, which schema rule, a word the error message must contain).
-# File names say which: "-without-x" leaves x out, "-empty-x" gives it as [].
 EXPECTED_ERRORS = {
     "missing-name.json": ("$", "required", "name"),
     "name-uppercase.json": ("$.name", "pattern", "Motion"),
@@ -43,34 +35,24 @@ EXPECTED_ERRORS = {
     "config-not-a-schema.json": ("$.config.properties.min_area.type", "anyOf", "5"),
 }
 
-validator = Draft202012Validator(SCHEMA)
-
-
-def load(path: Path) -> dict:
-    return json.loads(path.read_text())
-
-
-def names(folder: Path) -> list[str]:
-    return sorted(p.name for p in folder.glob("*.json"))
+manifest = validator("manifest")
 
 
 def test_schema_is_a_valid_json_schema():
-    Draft202012Validator.check_schema(SCHEMA)
+    manifest.check_schema(manifest.schema)
 
 
-@pytest.mark.parametrize("name", names(VALID))
+@pytest.mark.parametrize("name", example_names("manifest", "valid"))
 def test_valid_example_passes(name):
-    errors = [e.message for e in validator.iter_errors(load(VALID / name))]
+    errors = [e.message for e in manifest.iter_errors(load_example("manifest", "valid", name))]
     assert errors == []
 
 
 def test_every_invalid_example_has_an_expected_error():
-    assert names(INVALID) == sorted(EXPECTED_ERRORS)
+    assert example_names("manifest", "invalid") == sorted(EXPECTED_ERRORS)
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED_ERRORS))
 def test_invalid_example_fails_for_its_reason(name):
-    errors = list(validator.iter_errors(load(INVALID / name)))
-    where, rule, word = EXPECTED_ERRORS[name]
-    assert [(e.json_path, e.validator) for e in errors] == [(where, rule)]
-    assert word in errors[0].message
+    errors = list(manifest.iter_errors(load_example("manifest", "invalid", name)))
+    check_one_error(errors, *EXPECTED_ERRORS[name])
