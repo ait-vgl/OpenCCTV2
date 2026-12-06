@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <csignal>
 #include <cstdlib>
 #include <string>
 
@@ -37,6 +38,13 @@ TEST(Node, ReadsIdConfigAndPorts) {
   EXPECT_EQ(node.config().at("history").get<int>(), 500);
   EXPECT_EQ(node.input_url("video"), "rtsp://mediamtx:8554/demo/cam1/video");
   EXPECT_EQ(node.output_url("video"), "rtsp://mediamtx:8554/demo/motion1/video");
+}
+
+TEST(Node, InputReadsThePortsUrl) {
+  Node node = Node::from(analytic_environment());
+  EXPECT_EQ(node.input("video").url(), "rtsp://mediamtx:8554/demo/cam1/video");
+  EXPECT_EQ(&node.input("video"), &node.input("video"));  // one reader per port
+  EXPECT_THROW(node.input("audio"), ContractError);
 }
 
 TEST(Node, OutputPublishesToThePortsUrl) {
@@ -176,6 +184,19 @@ TEST(NodeDeathTest, ReadsTheProcessEnvironment) {
         bool ok = node.id() == "motion1" && node.config().at("min_area") == 500 &&
                   node.input_url("video") == "rtsp://mediamtx:8554/demo/cam1/video?x=1";
         std::exit(ok ? 0 : 1);
+      },
+      testing::ExitedWithCode(0), "");
+}
+
+TEST(NodeDeathTest, SigtermRequestsAStop) {
+  EXPECT_EXIT(
+      {
+        setenv("OPENCCTV_NODE", "cam1", 1);
+        setenv("OPENCCTV_CONFIG", "{}", 1);
+        Node node;
+        bool before = stop_requested();
+        raise(SIGTERM);  // without Node(), this would kill the process
+        std::exit(!before && stop_requested() ? 0 : 1);
       },
       testing::ExitedWithCode(0), "");
 }

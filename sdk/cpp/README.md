@@ -2,6 +2,23 @@
 
 `libopencctv`, the C++ library every C++ plugin is built on. It reads the [plugin contract](../../docs/plugin-contract.md) so plugin code doesn't have to.
 
+An analytic reads frames, works on them and publishes the result:
+
+```cpp
+#include <opencctv/node.hpp>
+
+int main() {
+  opencctv::Node node;  // reads the environment; exits with code 2 if it's wrong
+  int min_area = node.config().at("min_area").get<int>();
+  while (auto frame = node.input("video").read()) {  // ends when the plugin is stopped
+    // ...find moving regions bigger than min_area, draw boxes on frame->data...
+    node.output("video").write(*frame);
+  }
+}
+```
+
+A source has no input. It makes frames at its own pace, until it is asked to stop:
+
 ```cpp
 #include <opencctv/node.hpp>
 
@@ -9,14 +26,14 @@
 #include <thread>
 
 int main() {
-  opencctv::Node node;  // reads the environment; exits with code 2 if it's wrong
+  opencctv::Node node;
   int width = node.config().at("width").get<int>();
   int height = node.config().at("height").get<int>();
   auto next = std::chrono::steady_clock::now();
-  while (true) {
+  while (!opencctv::stop_requested()) {
     opencctv::Frame frame(width, height);
     // ...draw into frame.data...
-    node.output("video").write(frame);  // encodes and publishes
+    node.output("video").write(frame);
     next += std::chrono::milliseconds(40);  // 25 frames a second: write at the pace to play
     std::this_thread::sleep_until(next);
   }
@@ -25,13 +42,14 @@ int main() {
 
 | Header | Gives you |
 |---|---|
-| [`opencctv/node.hpp`](include/opencctv/node.hpp) | `Node`: the node's id, its settings (`config()`, an `nlohmann::json` object) and the stream URL of each port |
+| [`opencctv/node.hpp`](include/opencctv/node.hpp) | `Node`: the node's id, its settings (`config()`, an `nlohmann::json` object) and its ports; `stop_requested()` |
 | [`opencctv/frame.hpp`](include/opencctv/frame.hpp) | `Frame`: one video frame as BGR pixels, with its size, row stride and timestamp |
+| [`opencctv/input.hpp`](include/opencctv/input.hpp) | `Input`: reads a live stream as frames, starting at live, and reconnects when the stream is lost |
 | [`opencctv/output.hpp`](include/opencctv/output.hpp) | `Output`: publishes frames as a live H.264 stream, and reconnects if the media server goes away |
 
-Reading video streams arrives next ([#6](https://github.com/ait-vgl/OpenCCTV2/issues/6)). The image holds no OpenCV: the first plugin that draws adds it ([#7](https://github.com/ait-vgl/OpenCCTV2/issues/7)).
+The image holds no OpenCV: the first plugin that draws adds it ([#7](https://github.com/ait-vgl/OpenCCTV2/issues/7)).
 
-Video is encoded and carried by FFmpeg's libraries, following [decision 0001](../../docs/decisions/0001-video-loop.md): H.264 constrained baseline, zero-latency, a keyframe every 2 seconds. Plugins never call FFmpeg themselves. The SDK turns FFmpeg's own log lines off and prints what matters once, as `opencctv: ...` lines on stderr.
+Video is encoded, decoded and carried by FFmpeg's libraries, following [decision 0001](../../docs/decisions/0001-video-loop.md): H.264 constrained baseline, zero-latency, a keyframe every 2 seconds, and readers that start at live. Plugins never call FFmpeg themselves. The SDK turns FFmpeg's own log lines off and prints what matters once, as `opencctv: ...` lines on stderr.
 
 ## Build and test
 
@@ -41,7 +59,7 @@ The SDK is built in Docker, so the only thing you need is Docker. From the repos
 docker build -t opencctv/sdk-cpp sdk/cpp
 ```
 
-This builds the library, runs its tests, and installs it into the image `opencctv/sdk-cpp`. Plugins compile in that image. If a test fails, the build fails.
+This builds the library, runs its unit tests, and installs it into the image `opencctv/sdk-cpp`. Plugins compile in that image. If a test fails, the build fails.
 
 To build on your own machine instead, install CMake ≥ 3.25, a C++20 compiler, pkg-config, nlohmann-json 3, FFmpeg 7 with libx264, and GoogleTest (on Debian 13: `cmake g++ ninja-build pkgconf nlohmann-json3-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libgtest-dev`), then:
 
@@ -50,6 +68,20 @@ cmake -S sdk/cpp -B build/sdk -G Ninja
 cmake --build build/sdk
 ctest --test-dir build/sdk --output-on-failure
 ```
+
+### Integration tests
+
+The integration tests publish and read video through a real MediaMTX, including restarts and a server that freezes. They skip unless `OPENCCTV_TEST_MEDIAMTX` says where MediaMTX is. CI runs them; to run them yourself, from the repository root:
+
+```bash
+docker run -d --name mediamtx -p 8554:8554 bluenviron/mediamtx:1.22.1
+```
+
+```bash
+docker run --rm --network host --env OPENCCTV_TEST_MEDIAMTX=localhost:8554 --volume "$PWD/sdk/cpp:/src:ro" opencctv/sdk-cpp sh -c 'cmake -S /src -B /tmp/build -G Ninja && cmake --build /tmp/build && ctest --test-dir /tmp/build --output-on-failure --label-regex integration'
+```
+
+They take about a minute. `--network host` is for Linux; with Docker Desktop, leave it out and use `OPENCCTV_TEST_MEDIAMTX=host.docker.internal:8554`.
 
 ## Using it from a plugin
 

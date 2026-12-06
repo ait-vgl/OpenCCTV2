@@ -34,7 +34,21 @@ jobs:
 
   sdk:
     runs-on: ubuntu-latest
+    services:
+      mediamtx:
+        image: bluenviron/mediamtx:1.22.1
+        ports:
+          - 8554:8554
     steps:
       - uses: actions/checkout@v7
       - name: Build and test the SDK image
         run: docker build -t opencctv/sdk-cpp sdk/cpp
+      - name: Integration tests against MediaMTX
+        run: >
+          docker run --rm --network host
+          --env OPENCCTV_TEST_MEDIAMTX=localhost:8554
+          --volume "$PWD/sdk/cpp:/src:ro"
+          opencctv/sdk-cpp
+          sh -c 'cmake -S /src -B /tmp/build -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          && cmake --build /tmp/build
+          && ctest --test-dir /tmp/build --output-on-failure --label-regex integration'

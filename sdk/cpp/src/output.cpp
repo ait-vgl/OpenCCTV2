@@ -8,6 +8,7 @@
 
 #include "encoder.hpp"
 #include "libav.hpp"
+#include "log.hpp"
 
 namespace opencctv {
 namespace {
@@ -20,12 +21,6 @@ constexpr auto kNetworkDeadline = std::chrono::seconds(2);
 // The wait between attempts to reach the media server (decision 0001).
 constexpr auto kRetryInterval = std::chrono::seconds(1);
 
-// Why a network call failed, in words.
-std::string reason(int error) {
-  if (error == AVERROR_EXIT) return "no answer within 2 s";  // the deadline cut it short
-  return libav::error_text(error);
-}
-
 }  // namespace
 
 // Everything behind an Output: the encoder, the RTSP connection, and the clock that times
@@ -33,20 +28,22 @@ std::string reason(int error) {
 struct Output::Stream {
   std::string url;
   std::optional<Encoder> encoder;  // made on the first frame, from its size
-  libav::FormatContextPtr muxer;
+  libav::OutputFormatPtr muxer;
   Clock::time_point start;         // when the first frame was written
   std::int64_t last_time_us = -1;  // the last frame's timestamp
   Clock::time_point next_connect;  // no reconnecting before this
   Clock::time_point deadline;      // FFmpeg gives up on a blocking call after this
-  bool reported_trouble = false;   // whether the current outage has been reported
+  TroubleLog trouble_log;
 
-  explicit Stream(std::string url) : url(std::move(url)) {}
+  explicit Stream(std::string url) : url(std::move(url)) {
+    libav::quiet_ffmpeg_logs();  // before the first connection, which may fail noisily
+  }
   ~Stream() { disconnect(/*lost=*/false); }
 
   void write(const Frame& frame);
   bool connect();
   void disconnect(bool lost);
-  void report_trouble(const std::string& what, const std::string& why);
+  void report_trouble(const std::string& what, int error);
 
   // FFmpeg calls this during blocking calls; returning 1 makes the call give up.
   static int past_deadline(void* stream) {
@@ -87,7 +84,7 @@ void Output::Stream::write(const Frame& frame) {
     // server that stops reading is caught by the clock instead.
     bool late = Clock::now() > deadline;
     if (sent < 0 || late) {
-      report_trouble("lost the connection to", late ? reason(AVERROR_EXIT) : reason(sent));
+      report_trouble("lost the connection to", late ? AVERROR_EXIT : sent);
       disconnect(/*lost=*/true);
       next_connect = Clock::now();  // try again with the next frame
       return;
@@ -99,16 +96,17 @@ bool Output::Stream::connect() {
   AVFormatContext* format = nullptr;
   int made = avformat_alloc_output_context2(&format, nullptr, "rtsp", url.c_str());
   if (made < 0) {
-    report_trouble("can't publish to", reason(made));
+    report_trouble("can't publish to", made);
     return false;
   }
-  libav::FormatContextPtr connection(format);
+  libav::OutputFormatPtr connection(format);
   connection->interrupt_callback = {&Stream::past_deadline, this};
 
   AVStream* video = avformat_new_stream(connection.get(), nullptr);
   if (video == nullptr) throw std::bad_alloc();
   int described = avcodec_parameters_from_context(video->codecpar, &encoder->context());
-  if (described < 0) throw std::runtime_error("can't describe the video: " + reason(described));
+  if (described < 0)
+    throw std::runtime_error("can't describe the video: " + libav::error_text(described));
   video->time_base = encoder->context().time_base;
 
   AVDictionary* options = nullptr;
@@ -117,14 +115,13 @@ bool Output::Stream::connect() {
   int opened = avformat_write_header(connection.get(), &options);  // connects and announces
   av_dict_free(&options);
   if (opened < 0) {
-    report_trouble("can't publish to", reason(opened));
+    report_trouble("can't publish to", opened);
     return false;
   }
 
   muxer = std::move(connection);
   encoder->request_keyframe();  // a new connection starts from a keyframe
-  libav::log("publishing to " + url);
-  reported_trouble = false;
+  trouble_log.working("publishing to " + url);
   return true;
 }
 
@@ -137,10 +134,9 @@ void Output::Stream::disconnect(bool lost) {
   muxer.reset();
 }
 
-void Output::Stream::report_trouble(const std::string& what, const std::string& why) {
-  if (reported_trouble) return;  // once per outage, not on every retry
-  libav::log(what + " " + url + " (" + why + "); retrying every second");
-  reported_trouble = true;
+void Output::Stream::report_trouble(const std::string& what, int error) {
+  trouble_log.trouble(what + " " + url + " (" + libav::error_text(error) +
+                      "); retrying every second");
 }
 
 Output::Output(std::string url) : stream_(std::make_unique<Stream>(std::move(url))) {}

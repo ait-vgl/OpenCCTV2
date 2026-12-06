@@ -1,70 +1,21 @@
 #include "opencctv/output.hpp"
 
-#include <arpa/inet.h>
 #include <gtest/gtest.h>
-#include <netinet/in.h>
-#include <poll.h>
-#include <sys/socket.h>
-#include <unistd.h>
 
-#include <atomic>
 #include <chrono>
 #include <stdexcept>
-#include <string>
 #include <thread>
 #include <utility>
 
+#include "tcp_servers.hpp"
+
 // These tests need no media server. Publishing to MediaMTX, and reconnecting, are tested
-// with a reader in the input tests.
+// in integration_test.cpp.
 
 namespace opencctv {
 namespace {
 
-// A TCP server on a free local port that hangs up on everyone and counts how many tried.
-class HangUpServer {
- public:
-  HangUpServer() {
-    listener_ = socket(AF_INET, SOCK_STREAM, 0);
-    sockaddr_in address{};
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    socklen_t size = sizeof address;
-    if (listener_ < 0 || bind(listener_, reinterpret_cast<sockaddr*>(&address), size) != 0 ||
-        listen(listener_, 16) != 0 ||
-        getsockname(listener_, reinterpret_cast<sockaddr*>(&address), &size) != 0) {
-      throw std::runtime_error("can't start the test server");
-    }
-    port_ = ntohs(address.sin_port);
-    thread_ = std::thread([this] { serve(); });
-  }
-
-  ~HangUpServer() {
-    stop_ = true;
-    thread_.join();
-    close(listener_);
-  }
-
-  std::string url() const { return "rtsp://127.0.0.1:" + std::to_string(port_) + "/test/video"; }
-  int connections() const { return connections_; }
-
- private:
-  void serve() {
-    while (!stop_) {
-      pollfd waiting{listener_, POLLIN, 0};
-      if (poll(&waiting, 1, 10) <= 0) continue;
-      int client = accept(listener_, nullptr, nullptr);
-      if (client < 0) continue;
-      ++connections_;
-      close(client);
-    }
-  }
-
-  int listener_ = -1;
-  int port_ = 0;
-  std::atomic<bool> stop_ = false;
-  std::atomic<int> connections_ = 0;
-  std::thread thread_;
-};
+using test::HangUpServer;
 
 TEST(Output, KeepsItsUrl) {
   Output output("rtsp://mediamtx:8554/demo/cam1/video");
