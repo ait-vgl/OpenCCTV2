@@ -111,6 +111,14 @@ const std::string& Node::output_url(const std::string& port) const {
   return found->second;
 }
 
+Output& Node::output(const std::string& port) {
+  auto found = open_outputs_.find(port);
+  if (found == open_outputs_.end()) {
+    found = open_outputs_.emplace(port, Output(output_url(port))).first;
+  }
+  return found->second;
+}
+
 void Node::fail(const std::string& message) const {
   if (!exit_on_error_) throw ContractError(message);
   std::cerr << "opencctv: " << message << '\n';
