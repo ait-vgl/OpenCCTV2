@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "1.2.0-beta.1",
+  "version": "1.2.0-beta.1+build.5",
   "kind": "analytic",
   "image": "registry.example.org/team/side-by-side:1.2.0-beta.1",
   "inputs": [

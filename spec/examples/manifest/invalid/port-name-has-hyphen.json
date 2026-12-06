@@ -5,7 +5,7 @@
   "image": "opencctv/motion:0.1.0",
   "inputs": [
     {
-      "name": "Video-In",
+      "name": "video-in",
       "type": "video"
     }
   ],
@@ -28,6 +28,7 @@
         "minimum": 1,
         "default": 500
       }
-    }
+    },
+    "additionalProperties": false
   }
 }

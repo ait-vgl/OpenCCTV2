@@ -13,9 +13,9 @@
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "version": {
-      "description": "The plugin's version, in semantic versioning (https://semver.org).",
+      "description": "The plugin's version, in semantic versioning (https://semver.org): MAJOR.MINOR.PATCH, then an optional -pre-release and +build. Numbers have no leading zeros.",
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
     },
     "kind": {
       "description": "source: only outputs. analytic: inputs and outputs. sink: only inputs.",

@@ -32,13 +32,19 @@ uv run ruff check          # lint the tests
 uv run ruff format --check # check formatting (drop --check to fix it)
 ```
 
-CI runs the same three commands on every pull request and every push to `main` ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+CI runs the same three commands on every pull request and every push to `main` ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). It adds `--locked`, which fails if `uv.lock` no longer matches `pyproject.toml`; run `uv lock` after changing dependencies.
 
 Each invalid example must fail for its own reason: each schema's test file (`tests/test_<schema>_schema.py`) lists the error every file is expected to produce. To add a case, add a JSON file under `examples/` and, for an invalid one, its expected error in that list.
 
-Invalid examples are named after their one mistake:
+Invalid examples are named after their one mistake, in one of these forms:
 
-- `missing-<field>`: a required top-level field is left out;
-- `<thing>-without-<field>`: a required field of a part is left out, such as `node-without-id`;
-- `<thing>-empty-<field>`: a list is given as `[]`;
-- `<thing>-not-<type>`: a value has the wrong JSON type, such as `nodes-not-array`.
+| Form | The mistake | Example |
+|---|---|---|
+| `missing-<field>` | a required top-level field is left out | `missing-name` |
+| `<part>-without-<field>` | a required field of a part is left out | `node-without-id`, `source-without-output` |
+| `empty-<field>`, `<part>-empty-<field>` | a list that needs items is `[]` | `empty-nodes`, `sink-empty-inputs` |
+| `<kind>-with-<field>` | a field this kind of plugin must not have | `source-with-input` |
+| `<value>-not-<type>` | a value has the wrong JSON type | `nodes-not-array`, `not-an-object` |
+| `unknown-field`, `<part>-unknown-field` | a field the schema doesn't allow | `node-unknown-field` |
+| `<value>-unknown` | a value that isn't in the allowed list | `kind-unknown` |
+| `<value>-<problem>` | a value that breaks its format; the problem says how | `name-uppercase`, `node-id-has-dot`, `version-leading-zero` |
