@@ -1,6 +1,6 @@
 # Plugin contract
 
-A plugin is a container image plus a manifest. This page describes the manifest. How a running plugin receives its inputs, outputs and configuration is added here with the C++ SDK; [architecture.md](architecture.md#plugins) gives the outline.
+A plugin is a container image plus a manifest. This page describes both halves of the contract: the manifest, which says what the plugin is, and the environment variables a running plugin is started with.
 
 ## The manifest: `plugin.json`
 
@@ -73,3 +73,20 @@ The formal definition is [`spec/manifest.schema.json`](../spec/manifest.schema.j
 - no name ends in a newline: the schema's patterns can't rule this out when checked in Python, where `$` also matches before a final newline.
 
 Whether a wire connects ports of the same type is a rule about pipelines; see [graph-format.md](graph-format.md).
+
+## The environment
+
+When `opencctv deploy` starts a node, it starts the plugin's container with these environment variables. They are everything the plugin needs to know; a plugin never reads the pipeline file.
+
+| Variable | Holds | Example |
+|---|---|---|
+| `OPENCCTV_NODE` | the node's id | `motion1` |
+| `OPENCCTV_CONFIG` | the node's settings, as a JSON object | `{"min_area": 500, "history": 500}` |
+| `OPENCCTV_IN_<PORT>` | the stream URL of input port `<port>` | `OPENCCTV_IN_VIDEO=rtsp://mediamtx:8554/demo/cam1/video` |
+| `OPENCCTV_OUT_<PORT>` | the stream URL of output port `<port>` | `OPENCCTV_OUT_VIDEO=rtsp://mediamtx:8554/demo/motion1/video` |
+
+- **`<PORT>`** is the port's name from `plugin.json` in upper case: port `video` gives `OPENCCTV_IN_VIDEO`, port `left_eye` gives `OPENCCTV_IN_LEFT_EYE`. This is why port names use `_` and not `-`.
+- **Stream URLs** are always `rtsp://mediamtx:8554/<graph>/<node>/<port>`. An output's URL names its own node and port; an input's URL is the URL of the output wired to it. In the example, `motion1` reads `cam1`'s output.
+- **`OPENCCTV_CONFIG` is complete.** The CLI has already filled in every default from the plugin's `config` schema, so a plugin never applies defaults itself. A plugin with no settings gets `{}`.
+
+A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::Node` does, and stops the plugin with exit code 2 and a clear message if one is missing or malformed. See [`sdk/cpp`](../sdk/cpp/README.md).
