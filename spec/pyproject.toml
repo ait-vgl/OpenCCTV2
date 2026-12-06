@@ -1,0 +1,18 @@
+[project]
+name = "opencctv-spec"
+version = "0.1.0"
+description = "Tests for the OpenCCTV 2 JSON Schemas"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["jsonschema", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

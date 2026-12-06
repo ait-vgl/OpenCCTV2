@@ -1,0 +1,22 @@
+{
+  "name": "motion",
+  "version": "0.1.0",
+  "kind": "analytic",
+  "image": "opencctv/motion:0.1.0",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "config": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object"
+  }
+}

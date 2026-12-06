@@ -1,0 +1,13 @@
+{
+  "name": "test-pattern",
+  "version": "0.1.0",
+  "kind": "source",
+  "image": "opencctv/test-pattern:0.1.0",
+  "outputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "inputs": []
+}

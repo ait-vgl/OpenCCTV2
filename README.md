@@ -56,6 +56,7 @@ OpenCCTV2/
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Plugin contract](docs/plugin-contract.md): what a plugin's `plugin.json` says
 - [Decision 0001: what Milestone 0 showed about the video loop](docs/decisions/0001-video-loop.md)
 
 ## License
