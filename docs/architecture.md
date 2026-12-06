@@ -34,7 +34,7 @@ Every plugin is one of three kinds:
 | **analytic** | video | video | `motion`: draws boxes around moving regions |
 | **sink** | video | none | `snapshot`: saves a JPEG every few seconds |
 
-A plugin is a container image plus a manifest, `plugin.json`. The manifest gives the plugin's name, version, kind, image, input and output ports, and a JSON Schema for its configuration (`config`). In Milestone 1 every port carries video.
+A plugin is a container image plus a manifest, `plugin.json`. The manifest gives the plugin's name, version, kind, image, input and output ports, and a JSON Schema for its configuration (`config`). In Milestone 1 every port carries video. The fields are described in [plugin-contract.md](plugin-contract.md).
 
 A plugin receives everything through environment variables:
 

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ait-vgl/OpenCCTV2/main/spec/manifest.schema.json",
+  "title": "OpenCCTV 2 plugin manifest",
+  "description": "Describes a plugin: what it is, which container image runs it, its input and output ports, and the settings it accepts. Saved as plugin.json next to the plugin's code.",
+  "type": "object",
+  "required": ["name", "version", "kind", "image"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "The plugin's name, used in pipeline graphs to pick this plugin.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "version": {
+      "description": "The plugin's version, in semantic versioning (https://semver.org).",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "kind": {
+      "description": "source: only outputs. analytic: inputs and outputs. sink: only inputs.",
+      "enum": ["source", "analytic", "sink"]
+    },
+    "image": {
+      "description": "The container image that runs the plugin, for example opencctv/motion:0.1.0.",
+      "type": "string",
+      "pattern": "^\\S+$"
+    },
+    "inputs": {
+      "description": "Ports the plugin reads from.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "outputs": {
+      "description": "Ports the plugin writes to.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/port" }
+    },
+    "config": {
+      "description": "A JSON Schema (draft 2020-12) for the node's settings. It must describe an object and be self-contained: any $ref points inside it. Defaults given here are applied when a node leaves a setting out.",
+      "allOf": [
+        { "$ref": "https://json-schema.org/draft/2020-12/schema" },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+            "type": { "const": "object" }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "source" } }, "required": ["kind"] },
+      "then": {
+        "required": ["outputs"],
+        "properties": { "inputs": { "maxItems": 0 }, "outputs": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "analytic" } }, "required": ["kind"] },
+      "then": {
+        "required": ["inputs", "outputs"],
+        "properties": { "inputs": { "minItems": 1 }, "outputs": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "sink" } }, "required": ["kind"] },
+      "then": {
+        "required": ["inputs"],
+        "properties": { "inputs": { "minItems": 1 }, "outputs": { "maxItems": 0 } }
+      }
+    }
+  ],
+  "$defs": {
+    "port": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The port's name, unique among the plugin's inputs or among its outputs. Wires refer to it as <node>.<port>.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "description": "What the port carries. Milestone 1 has one type: video.",
+          "enum": ["video"]
+        }
+      }
+    }
+  }
+}

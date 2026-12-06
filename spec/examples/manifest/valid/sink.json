@@ -1,0 +1,27 @@
+{
+  "name": "snapshot",
+  "version": "0.1.0",
+  "kind": "sink",
+  "image": "opencctv/snapshot:0.1.0",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "config": {
+    "type": "object",
+    "properties": {
+      "every_s": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "default": 5
+      },
+      "dir": {
+        "type": "string",
+        "default": "/data"
+      }
+    },
+    "additionalProperties": false
+  }
+}

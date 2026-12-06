@@ -1,0 +1,13 @@
+{
+  "name": "snapshot",
+  "version": "0.1.0",
+  "kind": "sink",
+  "image": "opencctv/snapshot:0.1.0",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "video"
+    }
+  ],
+  "outputs": []
+}
