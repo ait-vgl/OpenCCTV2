@@ -1,7 +1,7 @@
 # opencctv/sdk-cpp: the image C++ plugins are built in.
-# It holds a C++ toolchain, the SDK's dependencies and libopencctv itself, built, tested and
-# installed under /usr/local. A plugin's Dockerfile compiles in this image, then copies its
-# binary into a small runtime image.
+# It holds a C++ toolchain, the SDK's dependencies, OpenCV for plugins that draw or analyse
+# frames, and libopencctv itself, built, tested and installed under /usr/local. A plugin's
+# Dockerfile compiles in this image, then copies its binary into a small runtime image.
 #
 #   docker build -t opencctv/sdk-cpp sdk/cpp
 FROM debian:trixie-slim
@@ -14,6 +14,7 @@ RUN apt-get update \
       libavformat-dev \
       libavutil-dev \
       libgtest-dev \
+      libopencv-dev \
       libswscale-dev \
       ninja-build \
       nlohmann-json3-dev \

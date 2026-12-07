@@ -47,7 +47,7 @@ int main() {
 | [`opencctv/input.hpp`](include/opencctv/input.hpp) | `Input`: reads a live stream as frames, starting at live, and reconnects when the stream is lost |
 | [`opencctv/output.hpp`](include/opencctv/output.hpp) | `Output`: publishes frames as a live H.264 stream, and reconnects if the media server goes away |
 
-The image holds no OpenCV: the first plugin that draws adds it ([#7](https://github.com/ait-vgl/OpenCCTV2/issues/7)).
+The SDK doesn't use OpenCV, but the `opencctv/sdk-cpp` image has it (4.10), for plugins that draw or analyse frames; a `Frame` wraps as a `cv::Mat` without copying (see [`frame.hpp`](include/opencctv/frame.hpp)). [`plugins/source/test-pattern`](../../plugins/source/test-pattern) is a complete plugin to start from.
 
 Video is encoded, decoded and carried by FFmpeg's libraries, following [decision 0001](../../docs/decisions/0001-video-loop.md): H.264 constrained baseline, zero-latency, a keyframe every 2 seconds, and readers that start at live. Plugins never call FFmpeg themselves. The SDK turns FFmpeg's own log lines off and prints what matters once, as `opencctv: ...` lines on stderr.
 
@@ -92,13 +92,16 @@ find_package(opencctv 0.1 REQUIRED)
 target_link_libraries(my-plugin PRIVATE opencctv::opencctv)
 ```
 
-The plugin binary links FFmpeg's shared libraries, so the runtime image it is copied into needs them too. On `debian:trixie-slim`:
+The plugin binary links FFmpeg's shared libraries, and OpenCV's if it uses them, so the runtime image it is copied into needs them too. On `debian:trixie-slim`:
 
 ```dockerfile
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libavcodec61 libavformat61 libswscale8 \
+ && apt-get install -y --no-install-recommends \
+      libavcodec61 libavformat61 libswscale8 libopencv-core410 libopencv-imgproc410 \
  && rm -rf /var/lib/apt/lists/*
 ```
+
+That is enough for OpenCV's `core` and `imgproc` modules. A plugin that uses others adds their packages, such as `libopencv-video410` for `video`; one that uses no OpenCV leaves them out.
 
 ## Layout
 
