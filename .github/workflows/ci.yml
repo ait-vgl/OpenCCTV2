@@ -86,10 +86,34 @@ jobs:
           done
           echo "stream size: $size"
           test "$size" = "640,360"
-      - name: Stop test-pattern; it must exit with code 0
+      - name: Run motion on test-pattern's stream and watch its own
+        run: |
+          docker run -d --name motion1 --network host \
+            --env OPENCCTV_NODE=motion1 \
+            --env OPENCCTV_CONFIG='{"min_area": 500, "history": 500}' \
+            --env OPENCCTV_IN_VIDEO=rtsp://localhost:8554/ci/cam1/video \
+            --env OPENCCTV_OUT_VIDEO=rtsp://localhost:8554/ci/motion1/video \
+            opencctv/motion:0.1.0
+          # Waits up to 30 s for the stream to appear.
+          for attempt in $(seq 30); do
+            size=$(docker run --rm --network host --entrypoint /ffprobe mwader/static-ffmpeg:7.1 \
+              -v error -rtsp_transport tcp -select_streams v \
+              -show_entries stream=width,height -of csv=p=0 rtsp://localhost:8554/ci/motion1/video) \
+              && break
+            sleep 1
+          done
+          echo "stream size: $size"
+          test "$size" = "640,360"
+      - name: Stop the plugins; each must exit with code 0
         if: always()
         run: |
-          docker inspect cam1 >/dev/null 2>&1 || exit 0  # it never started: an earlier step failed
-          docker stop cam1
-          docker logs cam1
-          test "$(docker inspect cam1 --format '{{.State.ExitCode}}')" = 0
+          failed=0
+          for name in motion1 cam1; do
+            docker inspect $name >/dev/null 2>&1 || continue  # it never started: a step failed
+            docker stop $name
+            docker logs $name
+            code=$(docker inspect $name --format '{{.State.ExitCode}}')
+            echo "$name exited with code $code"
+            [ "$code" = 0 ] || failed=1
+          done
+          exit $failed
