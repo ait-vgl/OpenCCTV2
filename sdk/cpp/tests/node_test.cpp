@@ -31,10 +31,27 @@ std::string contract_error(const Environment& env) {
   return "";
 }
 
+// A node whose OPENCCTV_CONFIG is config.
+Node node_with_config(const std::string& config) {
+  return Node::from({{"OPENCCTV_NODE", "n1"}, {"OPENCCTV_CONFIG", config}});
+}
+
+// The ContractError message from reading setting "x" of a node with this config as T.
+template <typename T>
+std::string setting_error(const std::string& config) {
+  try {
+    node_with_config(config).setting<T>("x");
+  } catch (const ContractError& e) {
+    return e.what();
+  }
+  ADD_FAILURE() << "expected a ContractError";
+  return "";
+}
+
 TEST(Node, ReadsIdConfigAndPorts) {
   Node node = Node::from(analytic_environment());
   EXPECT_EQ(node.id(), "motion1");
-  EXPECT_EQ(node.config().at("min_area").get<int>(), 500);
+  EXPECT_EQ(node.setting<int>("min_area"), 500);
   EXPECT_EQ(node.config().at("history").get<int>(), 500);
   EXPECT_EQ(node.input_url("video"), "rtsp://mediamtx:8554/demo/cam1/video");
   EXPECT_EQ(node.output_url("video"), "rtsp://mediamtx:8554/demo/motion1/video");
@@ -76,6 +93,43 @@ TEST(Node, SourceHasNoInputs) {
   Node node = Node::from(env);
   EXPECT_EQ(node.output_url("video"), "rtsp://mediamtx:8554/demo/cam1/video");
   EXPECT_THROW(node.input_url("video"), ContractError);
+}
+
+TEST(Node, ReadsSettingsOfEachType) {
+  Node node = node_with_config(
+      R"({"count": 3, "whole": 2.0, "rate": 2.5, "every": 5, "on": true, "dir": "/data"})");
+  EXPECT_EQ(node.setting<int>("count"), 3);
+  EXPECT_EQ(node.setting<int>("whole"), 2);  // JSON Schema counts 2.0 as an integer
+  EXPECT_EQ(node.setting<double>("rate"), 2.5);
+  EXPECT_EQ(node.setting<double>("every"), 5.0);
+  EXPECT_EQ(node.setting<bool>("on"), true);
+  EXPECT_EQ(node.setting<std::string>("dir"), "/data");
+}
+
+TEST(Node, MissingSetting) {
+  EXPECT_EQ(setting_error<int>("{}"), R"(setting "x" is missing from OPENCCTV_CONFIG)");
+  EXPECT_EQ(setting_error<double>("{}"), R"(setting "x" is missing from OPENCCTV_CONFIG)");
+  EXPECT_EQ(setting_error<bool>("{}"), R"(setting "x" is missing from OPENCCTV_CONFIG)");
+  EXPECT_EQ(setting_error<std::string>(R"({"y": "a"})"),
+            R"(setting "x" is missing from OPENCCTV_CONFIG)");
+}
+
+TEST(Node, SettingOfTheWrongType) {
+  EXPECT_EQ(setting_error<int>(R"({"x": "500"})"),
+            R"(setting "x" must be an integer from -2147483648 to 2147483647, not "500")");
+  EXPECT_EQ(setting_error<int>(R"({"x": 2.5})"),
+            R"(setting "x" must be an integer from -2147483648 to 2147483647, not 2.5)");
+  EXPECT_EQ(setting_error<int>(R"({"x": 3000000000})"),
+            R"(setting "x" must be an integer from -2147483648 to 2147483647, not 3000000000)");
+  EXPECT_EQ(setting_error<int>(R"({"x": true})"),
+            R"(setting "x" must be an integer from -2147483648 to 2147483647, not true)");
+  EXPECT_EQ(setting_error<double>(R"({"x": null})"), R"(setting "x" must be a number, not null)");
+  EXPECT_EQ(setting_error<bool>(R"({"x": "true"})"),
+            R"(setting "x" must be true or false, not "true")");
+  EXPECT_EQ(setting_error<bool>(R"({"x": 1})"), R"(setting "x" must be true or false, not 1)");
+  EXPECT_EQ(setting_error<std::string>(R"({"x": 5})"), R"(setting "x" must be a string, not 5)");
+  EXPECT_EQ(setting_error<std::string>(R"({"x": ["a"]})"),
+            R"(setting "x" must be a string, not ["a"])");
 }
 
 TEST(Node, MissingNodeId) {
@@ -208,6 +262,28 @@ TEST(NodeDeathTest, ContractErrorExitsWithCode2AndAClearMessage) {
         Node node;
       },
       testing::ExitedWithCode(2), "opencctv: OPENCCTV_NODE is not set");
+}
+
+TEST(NodeDeathTest, MissingSettingExitsWithCode2) {
+  EXPECT_EXIT(
+      {
+        setenv("OPENCCTV_NODE", "motion1", 1);
+        setenv("OPENCCTV_CONFIG", R"({"history": 500})", 1);
+        Node node;
+        node.setting<int>("min_area");
+      },
+      testing::ExitedWithCode(2), R"(opencctv: setting "min_area" is missing)");
+}
+
+TEST(NodeDeathTest, WrongSettingExitsWithCode2) {
+  EXPECT_EXIT(
+      {
+        setenv("OPENCCTV_NODE", "motion1", 1);
+        setenv("OPENCCTV_CONFIG", R"({"min_area": "big"})", 1);
+        Node node;
+        node.setting<int>("min_area");
+      },
+      testing::ExitedWithCode(2), R"(opencctv: setting "min_area" must be an integer)");
 }
 
 TEST(NodeDeathTest, UnknownPortExitsWithCode2) {

@@ -83,8 +83,7 @@ int main() {
   // CPU sharing it out than it saves: 1.4 cores instead of 0.4 for 720p at 25 fps. A plugin
   // with heavy work per frame, such as a neural network, should leave this out.
   cv::setNumThreads(1);
-  MotionFinder finder(node.config().at("history").get<int>(),
-                      node.config().at("min_area").get<int>());
+  MotionFinder finder(node.setting<int>("history"), node.setting<int>("min_area"));
   opencctv::Input& input = node.input("video");
   opencctv::Output& output = node.output("video");
 

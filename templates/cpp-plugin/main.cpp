@@ -12,13 +12,14 @@
 
 int main() {
   // Node reads everything the plugin is given: its node id, its settings and its stream URLs
-  // (docs/plugin-contract.md). If the environment is missing any of them, or OPENCCTV_CONFIG
-  // isn't a JSON object, it exits with code 2.
+  // (docs/plugin-contract.md). If any is missing or malformed, the plugin stops with exit
+  // code 2 and a message saying what's wrong.
   opencctv::Node node;
 
   // Settings are the node's, from the pipeline. The CLI checks them against plugin.json's
-  // "config" and fills in its defaults, so read them directly.
-  std::string corner = node.config().at("corner").get<std::string>();
+  // "config" and fills in its defaults. Read each as an int, double, bool or std::string;
+  // for objects and arrays, use node.config().
+  std::string corner = node.setting<std::string>("corner");
 
   // Ports are named as in plugin.json.
   opencctv::Input& input = node.input("video");

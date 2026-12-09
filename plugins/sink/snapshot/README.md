@@ -56,4 +56,4 @@ docker run --rm --network host \
   opencctv/snapshot:0.1.0
 ```
 
-Snapshots appear in `./snapshots`. `--user` runs the plugin as you, so it can write to your folder and the files are yours. Without it, the plugin runs as the image's unprivileged user and can't write there. `OPENCCTV_CONFIG` must give both settings, as the CLI will. Press Ctrl+C to stop the plugin; it exits with code 0.
+Snapshots appear in `./snapshots`. `--user` runs the plugin as you, so it can write to your folder and the files are yours. Without it, the plugin runs as the image's unprivileged user and can't write there. `OPENCCTV_CONFIG` must give both settings, as the CLI will. If one is missing, the plugin stops with exit code 2 and names it. Press Ctrl+C to stop the plugin; it exits with code 0.

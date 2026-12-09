@@ -60,4 +60,4 @@ docker run --rm --network host \
   opencctv/motion:0.1.0
 ```
 
-Open http://localhost:8889/try/motion1/video to watch the boxes. `OPENCCTV_CONFIG` must give both settings, as the CLI will. Press Ctrl+C to stop the plugin; it exits with code 0.
+Open http://localhost:8889/try/motion1/video to watch the boxes. `OPENCCTV_CONFIG` must give both settings, as the CLI will. If one is missing, the plugin stops with exit code 2 and names it. Press Ctrl+C to stop the plugin; it exits with code 0.

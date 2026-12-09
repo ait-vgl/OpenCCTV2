@@ -1,7 +1,9 @@
 #include "opencctv/node.hpp"
 
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <string_view>
 
 #include "log.hpp"
@@ -127,6 +129,51 @@ Output& Node::output(const std::string& port) {
     found = open_outputs_.emplace(port, Output(output_url(port))).first;
   }
   return found->second;
+}
+
+const nlohmann::json& Node::find_setting(const std::string& name) const {
+  auto found = config_.find(name);
+  if (found == config_.end()) fail("setting \"" + name + "\" is missing from OPENCCTV_CONFIG");
+  return *found;
+}
+
+void Node::wrong_setting(const std::string& name, const nlohmann::json& value,
+                         const std::string& what) const {
+  fail("setting \"" + name + "\" must be " + what + ", not " + value.dump());
+}
+
+template <>
+int Node::setting<int>(const std::string& name) const {
+  const nlohmann::json& value = find_setting(name);
+  if (value.is_number()) {
+    double number = value.get<double>();
+    if (number == std::trunc(number) && number >= std::numeric_limits<int>::min() &&
+        number <= std::numeric_limits<int>::max()) {
+      return static_cast<int>(number);
+    }
+  }
+  wrong_setting(name, value, "an integer from -2147483648 to 2147483647");
+}
+
+template <>
+double Node::setting<double>(const std::string& name) const {
+  const nlohmann::json& value = find_setting(name);
+  if (!value.is_number()) wrong_setting(name, value, "a number");
+  return value.get<double>();
+}
+
+template <>
+bool Node::setting<bool>(const std::string& name) const {
+  const nlohmann::json& value = find_setting(name);
+  if (!value.is_boolean()) wrong_setting(name, value, "true or false");
+  return value.get<bool>();
+}
+
+template <>
+std::string Node::setting<std::string>(const std::string& name) const {
+  const nlohmann::json& value = find_setting(name);
+  if (!value.is_string()) wrong_setting(name, value, "a string");
+  return value.get<std::string>();
 }
 
 void Node::fail(const std::string& message) const {

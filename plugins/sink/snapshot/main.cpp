@@ -80,8 +80,8 @@ std::string save(const std::filesystem::path& path, const std::string& bytes) {
 
 int main() {
   opencctv::Node node;  // reads the environment; exits with code 2 if it's wrong
-  double every_s = node.config().at("every_s").get<double>();
-  std::filesystem::path dir = node.config().at("dir").get<std::string>();
+  double every_s = node.setting<double>("every_s");
+  std::filesystem::path dir = node.setting<std::string>("dir");
   opencctv::Input& input = node.input("video");
   JpegEncoder encoder;
 
