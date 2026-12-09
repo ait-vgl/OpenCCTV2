@@ -41,7 +41,7 @@ docker build -t opencctv/snapshot:0.1.0 plugins/sink/snapshot
 
 ## Run it by hand
 
-`opencctv deploy` will start plugins for you. Until then, you can start one yourself with the [environment](../../../docs/plugin-contract.md#the-environment) the CLI would give it. On Linux, start MediaMTX and a [test-pattern](../../source/test-pattern) camera as that plugin's README shows, with its output at `rtsp://localhost:8554/try/cam1/video`. Then, from a folder of your own:
+`opencctv deploy` ([#13](https://github.com/ait-vgl/OpenCCTV2/issues/13)) will start plugins for you. Until then, you can start one yourself with the [environment](../../../docs/plugin-contract.md#the-environment) the CLI would give it. On Linux, start MediaMTX and a [test-pattern](../../source/test-pattern) camera as that plugin's README shows, with its output at `rtsp://localhost:8554/try/cam1/video`. Then, from a folder of your own:
 
 ```bash
 mkdir -p snapshots

@@ -1,7 +1,7 @@
 # opencctv/my-plugin
 #
 #   docker build -t opencctv/sdk-cpp sdk/cpp     # once, from the repository root
-#   docker build -t opencctv/my-plugin:0.1.0 <this folder>
+#   docker build -t opencctv/my-plugin:0.1.0 .   # from this folder
 
 # Build in the SDK image, which has the compiler, the SDK, OpenCV and libjpeg-turbo.
 FROM opencctv/sdk-cpp AS build

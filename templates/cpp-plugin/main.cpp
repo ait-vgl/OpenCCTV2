@@ -12,7 +12,8 @@
 
 int main() {
   // Node reads everything the plugin is given: its node id, its settings and its stream URLs
-  // (docs/plugin-contract.md). If any is missing or malformed, it exits with code 2.
+  // (docs/plugin-contract.md). If the environment is missing any of them, or OPENCCTV_CONFIG
+  // isn't a JSON object, it exits with code 2.
   opencctv::Node node;
 
   // Settings are the node's, from the pipeline. The CLI checks them against plugin.json's

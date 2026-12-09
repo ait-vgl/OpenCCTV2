@@ -18,7 +18,7 @@ Every plugin folder has a `plugin.json` that says what the plugin is. The CLI re
     "type": "object",
     "properties": {
       "min_area": {"type": "integer", "minimum": 1, "default": 500},
-      "history":  {"type": "integer", "minimum": 1, "default": 500}
+      "history":  {"type": "integer", "minimum": 10, "default": 500}
     },
     "additionalProperties": false
   }

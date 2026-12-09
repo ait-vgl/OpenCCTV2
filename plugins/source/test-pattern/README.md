@@ -15,11 +15,11 @@ It is also the example of a source plugin: [`main.cpp`](main.cpp) is one short f
 
 ## Settings
 
-| Setting | Default | Allowed |
-|---|---|---|
-| `width` | `1280` | even, 16 to 3840 |
-| `height` | `720` | even, 16 to 2160 |
-| `fps` | `25` | 1 to 60 |
+| Setting | Default | Allowed | What it does |
+|---|---|---|---|
+| `width` | `1280` | even, 16 to 3840 | The picture's width, in pixels. |
+| `height` | `720` | even, 16 to 2160 | The picture's height, in pixels. |
+| `fps` | `25` | 1 to 60 | Frames a second. |
 
 Frames are paced by the clock, `fps` a second; if the machine can't draw and encode that many, it sends as many as it can. Shapes move at the same speed whatever the frame rate. At the defaults it uses about 0.4 of a CPU core, mostly to encode the video.
 
