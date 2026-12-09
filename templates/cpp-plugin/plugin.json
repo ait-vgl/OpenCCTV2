@@ -1,0 +1,19 @@
+{
+  "name": "my-plugin",
+  "version": "0.1.0",
+  "kind": "analytic",
+  "image": "opencctv/my-plugin:0.1.0",
+  "inputs": [{"name": "video", "type": "video"}],
+  "outputs": [{"name": "video", "type": "video"}],
+  "config": {
+    "type": "object",
+    "properties": {
+      "corner": {
+        "description": "Which corner of the picture to write the node's name in.",
+        "enum": ["top-left", "top-right", "bottom-left", "bottom-right"],
+        "default": "top-left"
+      }
+    },
+    "additionalProperties": false
+  }
+}
