@@ -47,7 +47,7 @@ int main() {
 | [`opencctv/input.hpp`](include/opencctv/input.hpp) | `Input`: reads a live stream as frames, starting at live, and reconnects when the stream is lost |
 | [`opencctv/output.hpp`](include/opencctv/output.hpp) | `Output`: publishes frames as a live H.264 stream, and reconnects if the media server goes away |
 
-The SDK doesn't use OpenCV, but the `opencctv/sdk-cpp` image has it (4.10), for plugins that draw or analyse frames; a `Frame` wraps as a `cv::Mat` without copying (see [`frame.hpp`](include/opencctv/frame.hpp)). It also has libjpeg-turbo, for plugins that save JPEGs. Each kind of plugin has a complete example to start from: [test-pattern](../../plugins/source/test-pattern), [motion](../../plugins/analytic/motion) and [snapshot](../../plugins/sink/snapshot).
+The SDK doesn't use OpenCV, but the `opencctv/sdk-cpp` image has it (4.10), for plugins that draw or analyse frames; a `Frame` wraps as a `cv::Mat` without copying (see [`frame.hpp`](include/opencctv/frame.hpp)). It also has libjpeg-turbo, for plugins that save JPEGs. To start a plugin, copy the [template](../../templates/README.md); each kind of plugin also has a complete example: [test-pattern](../../plugins/source/test-pattern), [motion](../../plugins/analytic/motion) and [snapshot](../../plugins/sink/snapshot).
 
 Video is encoded, decoded and carried by FFmpeg's libraries, following [decision 0001](../../docs/decisions/0001-video-loop.md): H.264 constrained baseline, zero-latency, a keyframe every 2 seconds, and readers that start at live. Plugins never call FFmpeg themselves. The SDK turns FFmpeg's own log lines off and prints what matters once, as `opencctv: ...` lines on stderr.
 
