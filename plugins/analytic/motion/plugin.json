@@ -1,0 +1,26 @@
+{
+  "name": "motion",
+  "version": "0.1.0",
+  "kind": "analytic",
+  "image": "opencctv/motion:0.1.0",
+  "inputs": [{"name": "video", "type": "video"}],
+  "outputs": [{"name": "video", "type": "video"}],
+  "config": {
+    "type": "object",
+    "properties": {
+      "min_area": {
+        "description": "The smallest moving region, in pixels, that gets a box.",
+        "type": "integer",
+        "minimum": 1,
+        "default": 500
+      },
+      "history": {
+        "description": "How many recent frames the background is learned from. Something that stops moving becomes part of the background after about a tenth of this many frames.",
+        "type": "integer",
+        "minimum": 10,
+        "default": 500
+      }
+    },
+    "additionalProperties": false
+  }
+}
