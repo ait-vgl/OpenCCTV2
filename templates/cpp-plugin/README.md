@@ -19,12 +19,14 @@ An analytic that passes video through and writes its node's name in a corner of 
 
 ## Build
 
-From the repository root, build the SDK image once, then the plugin:
+Build the SDK image once, from the repository root:
 
 ```bash
 docker build -t opencctv/sdk-cpp sdk/cpp
 ```
 
+Then build the plugin, from this folder:
+
 ```bash
-docker build -t opencctv/my-plugin:0.1.0 <this folder>
+docker build -t opencctv/my-plugin:0.1.0 .
 ```

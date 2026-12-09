@@ -76,16 +76,7 @@ jobs:
             --env OPENCCTV_CONFIG='{"width": 640, "height": 360, "fps": 25}' \
             --env OPENCCTV_OUT_VIDEO=rtsp://localhost:8554/ci/cam1/video \
             opencctv/test-pattern:0.1.0
-          # Waits up to 30 s for the stream to appear.
-          for attempt in $(seq 30); do
-            size=$(docker run --rm --network host --entrypoint /ffprobe mwader/static-ffmpeg:7.1 \
-              -v error -rtsp_transport tcp -select_streams v \
-              -show_entries stream=width,height -of csv=p=0 rtsp://localhost:8554/ci/cam1/video) \
-              && break
-            sleep 1
-          done
-          echo "stream size: $size"
-          test "$size" = "640,360"
+          .github/scripts/expect-stream.sh rtsp://localhost:8554/ci/cam1/video 640,360
       - name: Run motion on test-pattern's stream and watch its own
         run: |
           docker run -d --name motion1 --network host \
@@ -94,16 +85,7 @@ jobs:
             --env OPENCCTV_IN_VIDEO=rtsp://localhost:8554/ci/cam1/video \
             --env OPENCCTV_OUT_VIDEO=rtsp://localhost:8554/ci/motion1/video \
             opencctv/motion:0.1.0
-          # Waits up to 30 s for the stream to appear.
-          for attempt in $(seq 30); do
-            size=$(docker run --rm --network host --entrypoint /ffprobe mwader/static-ffmpeg:7.1 \
-              -v error -rtsp_transport tcp -select_streams v \
-              -show_entries stream=width,height -of csv=p=0 rtsp://localhost:8554/ci/motion1/video) \
-              && break
-            sleep 1
-          done
-          echo "stream size: $size"
-          test "$size" = "640,360"
+          .github/scripts/expect-stream.sh rtsp://localhost:8554/ci/motion1/video 640,360
       - name: Run snapshot on motion's stream and wait for a JPEG
         run: |
           mkdir snapshots
@@ -124,7 +106,9 @@ jobs:
         run: |
           cp -r templates/cpp-plugin plugins/analytic/label
           grep -rl my-plugin plugins/analytic/label | xargs sed -i 's/my-plugin/label/g'
-          ! grep -r my-plugin plugins/analytic/label  # the rename missed nothing
+          if grep -r my-plugin plugins/analytic/label; then
+            echo "the rename missed the lines above"; exit 1
+          fi
           docker build -t opencctv/label:0.1.0 plugins/analytic/label
           docker run -d --name label1 --network host \
             --env OPENCCTV_NODE=label1 \
@@ -132,16 +116,7 @@ jobs:
             --env OPENCCTV_IN_VIDEO=rtsp://localhost:8554/ci/cam1/video \
             --env OPENCCTV_OUT_VIDEO=rtsp://localhost:8554/ci/label1/video \
             opencctv/label:0.1.0
-          # Waits up to 30 s for the stream to appear.
-          for attempt in $(seq 30); do
-            size=$(docker run --rm --network host --entrypoint /ffprobe mwader/static-ffmpeg:7.1 \
-              -v error -rtsp_transport tcp -select_streams v \
-              -show_entries stream=width,height -of csv=p=0 rtsp://localhost:8554/ci/label1/video) \
-              && break
-            sleep 1
-          done
-          echo "stream size: $size"
-          test "$size" = "640,360"
+          .github/scripts/expect-stream.sh rtsp://localhost:8554/ci/label1/video 640,360
       - name: Stop the plugins; each must exit with code 0
         if: always()
         run: |
