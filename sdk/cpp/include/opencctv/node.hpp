@@ -39,7 +39,8 @@ class Node {
  public:
   // Reads the process environment. If it breaks the contract, prints the reason to stderr
   // and exits with code 2, so a misconfigured plugin stops at once with a clear message.
-  // The same happens if the plugin later asks for a port it wasn't given.
+  // The same happens if the plugin later asks for a setting it wasn't given, a setting of the
+  // wrong type, or a port it wasn't given.
   // Also makes SIGTERM and Ctrl+C request a stop, replacing any handlers the plugin set for
   // them before; see stop_requested(). A second signal ends the plugin at once.
   Node();
@@ -50,9 +51,23 @@ class Node {
 
   const std::string& id() const { return id_; }
 
-  // The node's settings. Always a JSON object; {} if the plugin has no settings.
-  // Read a setting with config().at("min_area").get<int>(): it throws if the setting is
-  // missing, where config()["min_area"] would not.
+  // One setting, by its name in plugin.json's "config", as an int, double, bool or
+  // std::string:
+  //
+  //   int min_area = node.setting<int>("min_area");
+  //
+  // If the setting is missing or isn't of that type, this stops the plugin with exit code 2,
+  // like a broken environment. An int setting may be written 2.0, as JSON Schema allows, but
+  // not 2.5; a double may be written 5.
+  template <typename T>
+  T setting(const std::string& name) const {
+    static_assert(sizeof(T) == 0,
+                  "setting<T>() reads an int, double, bool or std::string; "
+                  "read other settings, such as objects and arrays, with config()");
+  }
+
+  // All the node's settings: always a JSON object, {} if the plugin has none. For settings
+  // that setting<T>() can't read, such as objects and arrays.
   const nlohmann::json& config() const { return config_; }
 
   // Reads video from an input port, by its name in plugin.json, e.g. "video". Every call for
@@ -71,6 +86,11 @@ class Node {
  private:
   Node(const Environment& env, bool exit_on_error);
   [[noreturn]] void fail(const std::string& message) const;
+  // The setting's value; fails if it is missing.
+  const nlohmann::json& find_setting(const std::string& name) const;
+  // Fails with "setting "<name>" must be <what>, not <value>".
+  [[noreturn]] void wrong_setting(const std::string& name, const nlohmann::json& value,
+                                  const std::string& what) const;
 
   bool exit_on_error_;
   std::string id_;
@@ -80,5 +100,14 @@ class Node {
   std::map<std::string, Input> open_inputs_;    // port name -> its Input, once asked for
   std::map<std::string, Output> open_outputs_;  // port name -> its Output, once asked for
 };
+
+template <>
+int Node::setting<int>(const std::string& name) const;
+template <>
+double Node::setting<double>(const std::string& name) const;
+template <>
+bool Node::setting<bool>(const std::string& name) const;
+template <>
+std::string Node::setting<std::string>(const std::string& name) const;
 
 }  // namespace opencctv

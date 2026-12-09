@@ -39,7 +39,7 @@ The [`Dockerfile`](Dockerfile) compiles in `opencctv/sdk-cpp` and copies the bin
 
 ## Run it by hand
 
-`opencctv deploy` ([#13](https://github.com/ait-vgl/OpenCCTV2/issues/13)) will start plugins for you. Until then, you can start one yourself with the [environment](../../../docs/plugin-contract.md#the-environment) the CLI would give it. `OPENCCTV_CONFIG` must give all three settings, as the CLI will, since the plugin doesn't fill in defaults itself. On Linux:
+`opencctv deploy` ([#13](https://github.com/ait-vgl/OpenCCTV2/issues/13)) will start plugins for you. Until then, you can start one yourself with the [environment](../../../docs/plugin-contract.md#the-environment) the CLI would give it. `OPENCCTV_CONFIG` must give all three settings, as the CLI will, since the plugin doesn't fill in defaults itself. If one is missing, the plugin stops with exit code 2 and names it. On Linux:
 
 ```bash
 docker run -d --name mediamtx --network host bluenviron/mediamtx:1.22.1

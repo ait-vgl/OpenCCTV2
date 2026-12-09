@@ -9,7 +9,7 @@ An analytic reads frames, works on them and publishes the result:
 
 int main() {
   opencctv::Node node;  // reads the environment; exits with code 2 if it's wrong
-  int min_area = node.config().at("min_area").get<int>();
+  int min_area = node.setting<int>("min_area");
   while (auto frame = node.input("video").read()) {  // ends when the plugin is stopped
     // ...find moving regions bigger than min_area, draw boxes on frame->data...
     node.output("video").write(*frame);
@@ -27,8 +27,8 @@ A source has no input. It makes frames at its own pace, until it is asked to sto
 
 int main() {
   opencctv::Node node;
-  int width = node.config().at("width").get<int>();
-  int height = node.config().at("height").get<int>();
+  int width = node.setting<int>("width");
+  int height = node.setting<int>("height");
   auto next = std::chrono::steady_clock::now();
   while (!opencctv::stop_requested()) {
     opencctv::Frame frame(width, height);
@@ -42,7 +42,7 @@ int main() {
 
 | Header | Gives you |
 |---|---|
-| [`opencctv/node.hpp`](include/opencctv/node.hpp) | `Node`: the node's id, its settings (`config()`, an `nlohmann::json` object) and its ports; `stop_requested()` |
+| [`opencctv/node.hpp`](include/opencctv/node.hpp) | `Node`: the node's id, its settings (`setting<T>()` for one, `config()` for all as an `nlohmann::json` object) and its ports; `stop_requested()` |
 | [`opencctv/frame.hpp`](include/opencctv/frame.hpp) | `Frame`: one video frame as BGR pixels, with its size, row stride and timestamp |
 | [`opencctv/input.hpp`](include/opencctv/input.hpp) | `Input`: reads a live stream as frames, starting at live, and reconnects when the stream is lost |
 | [`opencctv/output.hpp`](include/opencctv/output.hpp) | `Output`: publishes frames as a live H.264 stream, and reconnects if the media server goes away |

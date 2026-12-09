@@ -97,9 +97,9 @@ void draw_labels(cv::Mat& image, const std::string& node_id) {
 
 int main() {
   opencctv::Node node;  // reads the environment; exits with code 2 if it's wrong
-  int width = node.config().at("width").get<int>();
-  int height = node.config().at("height").get<int>();
-  int fps = node.config().at("fps").get<int>();
+  int width = node.setting<int>("width");
+  int height = node.setting<int>("height");
+  int fps = node.setting<int>("fps");
   opencctv::Output& output = node.output("video");
 
   const cv::Mat background = make_background(width, height);

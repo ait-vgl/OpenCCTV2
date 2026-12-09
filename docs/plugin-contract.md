@@ -89,7 +89,7 @@ When `opencctv deploy` starts a node, it starts the plugin's container with thes
 - **Stream URLs** are always `rtsp://mediamtx:8554/<graph>/<node>/<port>`. An output's URL names its own node and port; an input's URL is the URL of the output wired to it. In the example, `motion1` reads `cam1`'s output.
 - **`OPENCCTV_CONFIG` is complete.** The CLI has already filled in every default from the plugin's `config` schema, so a plugin never applies defaults itself. A plugin with no settings gets `{}`.
 
-A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::Node` does, and stops the plugin with exit code 2 and a clear message if one is missing or malformed. See [`sdk/cpp`](../sdk/cpp/README.md).
+A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::Node` does, and stops the plugin with exit code 2 and a clear message if one is missing or malformed. The same goes for a setting the plugin reads with `node.setting<int>("min_area")` that is missing or of the wrong type. See [`sdk/cpp`](../sdk/cpp/README.md).
 
 ## Files
 
