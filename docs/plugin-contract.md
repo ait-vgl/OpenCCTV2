@@ -91,6 +91,10 @@ When `opencctv deploy` starts a node, it starts the plugin's container with thes
 
 A plugin built on the C++ SDK doesn't read these variables itself: `opencctv::Node` does, and stops the plugin with exit code 2 and a clear message if one is missing or malformed. See [`sdk/cpp`](../sdk/cpp/README.md).
 
+## Files
+
+A plugin that saves files, such as the snapshot sink, saves them under `/data`. For every sink, `opencctv deploy` creates the folder `./data/<graph>/` in the folder it runs in, mounts it at `/data`, and starts the container as the user who ran `opencctv deploy`, so that user owns the files and can open and delete them. Give a plugin's image an unprivileged default user (`USER nobody`); the CLI's `--user` replaces it.
+
 ## Stopping
 
 `opencctv stop` stops a plugin's container, which sends the plugin SIGTERM. The plugin should then finish what it's doing and exit with code 0. Docker kills it if it's still running 10 seconds later.
