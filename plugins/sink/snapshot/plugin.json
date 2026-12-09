@@ -1,0 +1,25 @@
+{
+  "name": "snapshot",
+  "version": "0.1.0",
+  "kind": "sink",
+  "image": "opencctv/snapshot:0.1.0",
+  "inputs": [{"name": "video", "type": "video"}],
+  "config": {
+    "type": "object",
+    "properties": {
+      "every_s": {
+        "description": "Seconds between snapshots. At least 1, because file names are to the second.",
+        "type": "number",
+        "minimum": 1,
+        "default": 5
+      },
+      "dir": {
+        "description": "The folder, inside the container, to save snapshots in. opencctv deploy mounts the pipeline's data folder at /data.",
+        "type": "string",
+        "minLength": 1,
+        "default": "/data"
+      }
+    },
+    "additionalProperties": false
+  }
+}
