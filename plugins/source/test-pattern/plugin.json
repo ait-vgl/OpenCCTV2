@@ -1,0 +1,36 @@
+{
+  "name": "test-pattern",
+  "version": "0.1.0",
+  "kind": "source",
+  "image": "opencctv/test-pattern:0.1.0",
+  "outputs": [{"name": "video", "type": "video"}],
+  "config": {
+    "type": "object",
+    "properties": {
+      "width": {
+        "description": "Frame width in pixels. Even, because H.264 stores colour at half resolution.",
+        "type": "integer",
+        "minimum": 16,
+        "maximum": 3840,
+        "multipleOf": 2,
+        "default": 1280
+      },
+      "height": {
+        "description": "Frame height in pixels. Even, for the same reason.",
+        "type": "integer",
+        "minimum": 16,
+        "maximum": 2160,
+        "multipleOf": 2,
+        "default": 720
+      },
+      "fps": {
+        "description": "Frames a second.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  }
+}

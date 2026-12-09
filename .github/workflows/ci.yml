@@ -52,3 +52,44 @@ jobs:
           sh -c 'cmake -S /src -B /tmp/build -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           && cmake --build /tmp/build
           && ctest --test-dir /tmp/build --output-on-failure --label-regex integration'
+
+  plugins:
+    runs-on: ubuntu-latest
+    services:
+      mediamtx:
+        image: bluenviron/mediamtx:1.22.1
+        ports:
+          - 8554:8554
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the SDK image
+        run: docker build -t opencctv/sdk-cpp sdk/cpp
+      - name: Build every plugin image, tagged as its plugin.json says
+        run: |
+          for dir in plugins/*/*/; do
+            docker build -t "$(jq -r .image "$dir/plugin.json")" "$dir"
+          done
+      - name: Run test-pattern and watch its stream
+        run: |
+          docker run -d --name cam1 --network host \
+            --env OPENCCTV_NODE=cam1 \
+            --env OPENCCTV_CONFIG='{"width": 640, "height": 360, "fps": 25}' \
+            --env OPENCCTV_OUT_VIDEO=rtsp://localhost:8554/ci/cam1/video \
+            opencctv/test-pattern:0.1.0
+          # Waits up to 30 s for the stream to appear.
+          for attempt in $(seq 30); do
+            size=$(docker run --rm --network host --entrypoint /ffprobe mwader/static-ffmpeg:7.1 \
+              -v error -rtsp_transport tcp -select_streams v \
+              -show_entries stream=width,height -of csv=p=0 rtsp://localhost:8554/ci/cam1/video) \
+              && break
+            sleep 1
+          done
+          echo "stream size: $size"
+          test "$size" = "640,360"
+      - name: Stop test-pattern; it must exit with code 0
+        if: always()
+        run: |
+          docker inspect cam1 >/dev/null 2>&1 || exit 0  # it never started: an earlier step failed
+          docker stop cam1
+          docker logs cam1
+          test "$(docker inspect cam1 --format '{{.State.ExitCode}}')" = 0

@@ -27,7 +27,7 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cd spec
-uv run pytest              # check every example
+uv run pytest              # check every example, and every plugin's plugin.json
 uv run ruff check          # lint the tests
 uv run ruff format --check # check formatting (drop --check to fix it)
 ```
