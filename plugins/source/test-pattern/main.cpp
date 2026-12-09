@@ -52,10 +52,13 @@ void draw_shapes(cv::Mat& image, double seconds) {
                    radius + static_cast<int>(bounce(seconds, 5) * (height - 2 * radius)));
   cv::circle(image, circle, radius, cv::Scalar(0, 140, 255), cv::FILLED, cv::LINE_AA);
 
-  // A rectangle sliding from side to side across the lower part.
+  // A rectangle sliding from side to side across the lower half, and slowly up and down. If it
+  // kept to one line, it would cover each pixel there so often that a background model, like
+  // the motion analytic's, would learn it as background and stop seeing it.
   cv::Size box(static_cast<int>(size * 0.25), static_cast<int>(size * 0.15));
-  cv::Point corner(static_cast<int>(bounce(seconds, 9) * (width - box.width)),
-                   static_cast<int>(height * 0.7));
+  cv::Point corner(
+      static_cast<int>(bounce(seconds, 9) * (width - box.width)),
+      static_cast<int>(height * 0.5 + bounce(seconds, 23) * (height * 0.5 - box.height)));
   cv::rectangle(image, cv::Rect(corner, box), cv::Scalar(80, 200, 60), cv::FILLED, cv::LINE_AA);
 
   // A square circling the centre, turning as it goes.
